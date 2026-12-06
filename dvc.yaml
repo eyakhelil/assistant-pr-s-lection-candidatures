@@ -77,12 +77,13 @@ stages:
     outs:
       - reports/stats_baselines.json: {cache: false}
   train:
-    cmd: python -m src.train
+    cmd: python -m src.run_all --train-only
     deps:
       - data/processed
       - src/models
       - src/data
       - src/train.py
+      - src/run_all.py
       - src/tracking.py
     params:
       - configs/model.yaml:
@@ -97,7 +98,7 @@ stages:
     outs:
       - models/
   evaluate:
-    cmd: python -m src.evaluate
+    cmd: python -m src.evaluate --models unimodal_text,unimodal_struct,fusion_concat,fusion_late,fusion_gmu
     deps:
       - data/processed
       - models/

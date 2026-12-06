@@ -387,7 +387,7 @@ stages:
       md5: e58dffd0f996e5031239cd0a565e8184
       size: 147
   train:
-    cmd: python -m src.train
+    cmd: python -m src.run_all --train-only
     deps:
     - path: data/processed
       hash: md5
@@ -404,6 +404,10 @@ stages:
       md5: c3ff0c4b3b95e415be326e312053d46e.dir
       size: 30905
       nfiles: 22
+    - path: src/run_all.py
+      hash: md5
+      md5: c9e0a2af6c308b8f34bc40a4853681cc
+      size: 1688
     - path: src/tracking.py
       hash: md5
       md5: 56eb28a76e24f0d107e7a575d21cfae5
@@ -441,11 +445,12 @@ stages:
     outs:
     - path: models/
       hash: md5
-      md5: 81d18752b0f04daf8c52191a4dd8dd48.dir
-      size: 1223982
-      nfiles: 3
+      md5: d219a7a577908337f83e34b46faefcb4.dir
+      size: 2911872
+      nfiles: 15
   evaluate:
-    cmd: python -m src.evaluate
+    cmd: python -m src.evaluate --models 
+      unimodal_text,unimodal_struct,fusion_concat,fusion_late,fusion_gmu
     deps:
     - path: data/processed
       hash: md5
@@ -454,9 +459,9 @@ stages:
       nfiles: 7
     - path: models/
       hash: md5
-      md5: 81d18752b0f04daf8c52191a4dd8dd48.dir
-      size: 1223982
-      nfiles: 3
+      md5: d219a7a577908337f83e34b46faefcb4.dir
+      size: 2911872
+      nfiles: 15
     - path: src/data
       hash: md5
       md5: 58d96d5a93df455db263a984a0b38c8b.dir
@@ -464,8 +469,8 @@ stages:
       nfiles: 4
     - path: src/evaluate.py
       hash: md5
-      md5: 57bd728569ebbf6b014b8b9f8112d7f5
-      size: 10502
+      md5: d0938065f99703828b1efe4cb18420bd
+      size: 10524
     - path: src/models
       hash: md5
       md5: c3ff0c4b3b95e415be326e312053d46e.dir
@@ -478,14 +483,14 @@ stages:
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: 780d63ef553c0f2c6b5b248135532c39
-      size: 1365
+      md5: f8aa63dcaba75f30e8cd21afb1f56b28
+      size: 6694
     - path: reports/plots
       hash: md5
-      md5: 0ff4a4d42bffb5ab12c79af994d42e65.dir
-      size: 46377
-      nfiles: 3
+      md5: 5d989cb0481f971a8d01be6ccb296cd9.dir
+      size: 239614
+      nfiles: 15
     - path: reports/results_table.csv
       hash: md5
-      md5: d37556463178b381bb882b42da1cdf04
-      size: 198
+      md5: d96009da93aceda7de58ea862d7e5f13
+      size: 592

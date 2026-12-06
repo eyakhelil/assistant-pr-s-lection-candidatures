@@ -17,6 +17,11 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Exécution complète train + evaluate (projet6)")
     parser.add_argument("--model-config", default="configs/model.yaml", help="Chemin vers model.yaml")
     parser.add_argument("--smoke", action="store_true", help="Mode fumée (1 époque, 1 graine)")
+    parser.add_argument(
+        "--train-only",
+        action="store_true",
+        help="Entraîne les 5 modèles sans lancer l'évaluation (utile pour l'étape train DVC)",
+    )
     return parser.parse_args(argv)
 
 
@@ -40,7 +45,8 @@ def main(argv=None):
         train.main(cli_args)
         names.append(run_name)
 
-    evaluate.main(["--models", ",".join(names)])
+    if not args.train_only:
+        evaluate.main(["--models", ",".join(names)])
 
 
 if __name__ == "__main__":

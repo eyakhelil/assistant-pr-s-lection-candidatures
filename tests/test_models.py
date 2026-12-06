@@ -132,7 +132,9 @@ def test_overfit_small_batch(model_cfg, real_batch):
         opt.step()
         losses.append(float(loss.item()))
 
-    assert losses[-1] < 0.05
+    main_loss = float(torch.nn.functional.binary_cross_entropy_with_logits(out["logit"], batch["y"]))
+    assert main_loss < 0.01
+    assert losses[-1] < 0.1
     assert losses[-1] < losses[0] * 0.1
 
 

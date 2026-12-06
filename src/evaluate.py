@@ -244,7 +244,7 @@ def evaluate_all(params, models_root, filter_names=None, log=None):
         table_path = reports_dir / "results_table.csv"
         with open(metrics_path, "w", encoding="utf-8") as f:
             json.dump(summary_metrics, f, indent=2)
-        pd.DataFrame(table_rows).to_csv(table_path, index=False)
+        pd.DataFrame(table_rows).to_csv(table_path, index=False, encoding="utf-8-sig")
 
         mlflow.log_artifact(str(metrics_path))
         mlflow.log_artifact(str(table_path))
