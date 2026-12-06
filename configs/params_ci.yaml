@@ -4,6 +4,7 @@ paths:
   interim: data/interim
   processed: data/processed
   reports: reports
+  models: models
 sources:
   use_kaggle: false
   kaggle_file: Resume.csv

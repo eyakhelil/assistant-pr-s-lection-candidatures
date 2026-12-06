@@ -208,14 +208,11 @@ def collate_fn(batch):
     return {"inputs": stacked_inputs, "mask": stacked_masks, "y": y}
 
 
-def get_dataloaders(params=None, batch_size=32, seed=None, num_workers=0):
-    """Construit les DataLoaders train/val/test avec graine fixée et stats issues du train."""
+def get_dataloaders(params=None, batch_size=32, seed=None, num_workers=0, splits=None, stats=None):
+    """Construit les DataLoaders demandés avec graine fixée et stats issues du train."""
     params = params if params is not None else load_params()
     seed = int(params["seed"] if seed is None else seed)
-
-    train_ds = MultimodalDataset("train", params=params, train=True, seed=seed)
-    val_ds = MultimodalDataset("val", params=params, train=False, stats=train_ds.stats)
-    test_ds = MultimodalDataset("test", params=params, train=False, stats=train_ds.stats)
+    wanted = tuple(VALID_SPLITS if splits is None else splits)
 
     generator = torch.Generator()
     generator.manual_seed(seed)
@@ -226,8 +223,17 @@ def get_dataloaders(params=None, batch_size=32, seed=None, num_workers=0):
         "num_workers": num_workers,
         "worker_init_fn": _seed_worker,
     }
-    return {
-        "train": DataLoader(train_ds, shuffle=True, generator=generator, **common),
-        "val": DataLoader(val_ds, shuffle=False, **common),
-        "test": DataLoader(test_ds, shuffle=False, **common),
-    }
+
+    loaders = {}
+    train_stats = stats
+    if "train" in wanted:
+        train_ds = MultimodalDataset("train", params=params, train=True, stats=train_stats, seed=seed)
+        train_stats = train_ds.stats
+        loaders["train"] = DataLoader(train_ds, shuffle=True, generator=generator, **common)
+
+    for sp in ("val", "test"):
+        if sp in wanted:
+            ds = MultimodalDataset(sp, params=params, train=False, stats=train_stats)
+            train_stats = ds.stats
+            loaders[sp] = DataLoader(ds, shuffle=False, **common)
+    return loaders

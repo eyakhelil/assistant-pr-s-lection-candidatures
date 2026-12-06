@@ -12,11 +12,14 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
+      - run: pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
       - run: ruff check .
       - name: Pipeline sur échantillon réduit
         run: make ci
       - name: Tests (unitaires + données)
         run: pytest -q
+      - name: Entraînement de fumée
+        run: python -m src.train --smoke
       - uses: actions/upload-artifact@v4
         with:
           name: rapports-stats

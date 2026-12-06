@@ -76,4 +76,41 @@ stages:
     deps: [src/evaluation/baselines.py, data/processed/emb_train.npy, data/processed/emb_test.npy]
     outs:
       - reports/stats_baselines.json: {cache: false}
-  # train_fusion: (Tâche suivante) python -m src.fusion.train  -> src/fusion/gmu.py
+  train:
+    cmd: python -m src.train
+    deps:
+      - data/processed
+      - src/models
+      - src/data
+      - src/train.py
+      - src/tracking.py
+    params:
+      - configs/model.yaml:
+          - modalities
+          - d
+          - encoders
+          - fusion
+          - modality_dropout
+          - aux_loss_weight
+          - pos_weight
+          - train
+    outs:
+      - models/
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+      - data/processed
+      - models/
+      - src/models
+      - src/data
+      - src/evaluate.py
+      - src/tracking.py
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    plots:
+      - reports/plots:
+          cache: false
+    outs:
+      - reports/results_table.csv:
+          cache: false
