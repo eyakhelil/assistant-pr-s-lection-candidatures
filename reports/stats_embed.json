@@ -1,0 +1,7 @@
+{
+  "method": "tfidf_svd",
+  "shape_train": [
+    210,
+    16
+  ]
+}

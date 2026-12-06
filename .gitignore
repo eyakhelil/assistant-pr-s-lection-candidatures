@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+mlruns/
+# data/ est géré par DVC (dvc add / dvc repro ajoutent les entrées utiles)

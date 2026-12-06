@@ -1,0 +1,3 @@
+# Partie B (prototype GMU) : pip install -r requirements-fusion.txt
+torch>=2.2
+sentence-transformers>=3.0   # optionnel, si embed.method = minilm

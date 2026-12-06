@@ -1,0 +1,79 @@
+stages:
+  generate:
+    cmd: python -m src.ingestion.generate_synthetic
+    deps: [src/ingestion/generate_synthetic.py, src/utils.py]
+    params:
+      - configs/params.yaml: [seed, synthetic, paths]
+    outs:
+      - data/raw/synthetic/synthetic_resumes.csv
+      - reports/stats_generate.json: {cache: false}
+  ingest:
+    cmd: python -m src.ingestion.ingest_resumes
+    deps: [src/ingestion/ingest_resumes.py, data/raw/synthetic/synthetic_resumes.csv]
+    params:
+      - configs/params.yaml: [sources]
+    outs:
+      - data/interim/resumes_raw.csv
+      - reports/stats_ingest.json: {cache: false}
+  validate_raw:
+    cmd: python -m src.validation.validate_raw
+    deps: [src/validation, data/interim/resumes_raw.csv]
+    params:
+      - configs/params.yaml: [structured]
+    outs:
+      - reports/stats_validate_raw.json: {cache: false}
+  clean:
+    cmd: python -m src.preprocessing.clean_text
+    deps: [src/preprocessing/clean_text.py, data/interim/resumes_raw.csv, reports/stats_validate_raw.json]
+    params:
+      - configs/params.yaml: [text]
+    outs:
+      - data/interim/resumes_clean.csv
+      - reports/stats_clean.json: {cache: false}
+  build_structured:
+    cmd: python -m src.preprocessing.build_structured
+    deps: [src/preprocessing/build_structured.py, data/interim/resumes_clean.csv]
+    params:
+      - configs/params.yaml: [structured, target, synthetic.skills]
+    outs:
+      - data/interim/structured.csv
+      - reports/stats_build_structured.json: {cache: false}
+  align:
+    cmd: python -m src.alignment.align
+    deps: [src/alignment/align.py, data/interim/resumes_clean.csv, data/interim/structured.csv]
+    outs:
+      - data/interim/aligned.csv
+      - reports/stats_align.json: {cache: false}
+  split:
+    cmd: python -m src.preprocessing.split
+    deps: [src/preprocessing/split.py, data/interim/aligned.csv]
+    params:
+      - configs/params.yaml: [split, seed]
+    outs:
+      - data/processed/train.csv
+      - data/processed/val.csv
+      - data/processed/test.csv
+      - reports/stats_split.json: {cache: false}
+  validate_final:
+    cmd: python -m src.validation.validate_final
+    deps: [src/validation, data/processed/train.csv, data/processed/val.csv, data/processed/test.csv]
+    params:
+      - configs/params.yaml: [quality, text, structured]
+    outs:
+      - reports/stats_validate_final.json: {cache: false}
+  embed:
+    cmd: python -m src.fusion.embed
+    deps: [src/fusion/embed.py, reports/stats_validate_final.json, data/processed/train.csv]
+    params:
+      - configs/params.yaml: [embed]
+    outs:
+      - data/processed/emb_train.npy
+      - data/processed/emb_val.npy
+      - data/processed/emb_test.npy
+      - reports/stats_embed.json: {cache: false}
+  baselines:
+    cmd: python -m src.evaluation.baselines
+    deps: [src/evaluation/baselines.py, data/processed/emb_train.npy, data/processed/emb_test.npy]
+    outs:
+      - reports/stats_baselines.json: {cache: false}
+  # train_fusion: (Tâche suivante) python -m src.fusion.train  -> src/fusion/gmu.py

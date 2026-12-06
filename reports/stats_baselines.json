@@ -1,0 +1,6 @@
+{
+  "text_only": 0.712,
+  "struct_only": 0.968,
+  "concat": 0.906,
+  "late_fusion": 0.9680000000000001
+}

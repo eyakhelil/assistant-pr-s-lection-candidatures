@@ -1,0 +1,50 @@
+seed: 42
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  reports: reports
+sources:
+  use_kaggle: false            # true si data/raw/kaggle/Resume.csv est présent
+  kaggle_file: Resume.csv
+synthetic:
+  n_candidates: 1500
+  duplicate_rate: 0.01
+  missing_test_rate: 0.15
+  mention_years_rate: 0.9
+  skills:
+    data_science: [python, pandas, sklearn, statistics, sql, tensorflow, nlp, visualization]
+    web_dev: [javascript, react, html, css, nodejs, typescript, rest, git]
+    accounting: [excel, audit, taxation, ifrs, budgeting, sap, reporting, payroll]
+    hr: [recruitment, onboarding, payroll, labor_law, training, mediation, kpi, coaching]
+text:
+  lowercase: true
+  min_chars: 200
+  max_chars: 20000
+structured:
+  max_experience: 50
+  degrees: [none, bachelor, master, phd]
+target:                        # cible SYNTHÉTIQUE (voir DATA_CARD : risque de circularité)
+  w_years: 0.12
+  w_degree: 0.5
+  w_test: 0.03
+  w_skill: 0.6
+  bias: -1.4
+  noise_std: 0.3
+  threshold: 0.5
+split:
+  train: 0.7
+  val: 0.15
+  test: 0.15
+  inject_leak: false           # mettre true pour l'échec contrôlé de la démo
+quality:
+  max_missing_rate: 0.20       # test_score peut manquer (modalité partielle)
+  max_duplicate_rate: 0.0
+  years_tolerance: 1
+embed:
+  method: tfidf_svd            # ou minilm
+  dim: 64
+  minilm_model: sentence-transformers/all-MiniLM-L6-v2
+mlflow:
+  experiment: preselection-candidatures
+  tracking_uri: mlruns
