@@ -1,5 +1,5 @@
 {
-  "rows": 300,
-  "missing_test_rate": 0.1267,
-  "positive_rate": 0.42
+  "rows": 1500,
+  "missing_test_rate": 0.144,
+  "positive_rate": 0.5027
 }

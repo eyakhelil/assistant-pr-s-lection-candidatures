@@ -2,45 +2,45 @@
   "status": "ok",
   "splits": {
     "train": {
-      "rows": 210,
-      "positive_rate": 0.414,
+      "rows": 1050,
+      "positive_rate": 0.501,
       "gender": {
-        "F": 0.519,
-        "M": 0.481
+        "F": 0.517,
+        "M": 0.483
       },
       "category": {
-        "web_dev": 0.319,
-        "hr": 0.252,
-        "data_science": 0.233,
-        "accounting": 0.195
+        "web_dev": 0.266,
+        "accounting": 0.247,
+        "hr": 0.247,
+        "data_science": 0.241
       }
     },
     "val": {
-      "rows": 45,
-      "positive_rate": 0.422,
+      "rows": 225,
+      "positive_rate": 0.44,
       "gender": {
         "M": 0.511,
         "F": 0.489
       },
       "category": {
-        "web_dev": 0.356,
-        "data_science": 0.289,
-        "hr": 0.2,
-        "accounting": 0.156
+        "hr": 0.307,
+        "web_dev": 0.244,
+        "data_science": 0.227,
+        "accounting": 0.222
       }
     },
     "test": {
-      "rows": 45,
-      "positive_rate": 0.444,
+      "rows": 225,
+      "positive_rate": 0.573,
       "gender": {
-        "M": 0.511,
-        "F": 0.489
+        "M": 0.538,
+        "F": 0.462
       },
       "category": {
-        "data_science": 0.289,
-        "web_dev": 0.267,
-        "accounting": 0.222,
-        "hr": 0.222
+        "hr": 0.316,
+        "data_science": 0.267,
+        "web_dev": 0.236,
+        "accounting": 0.182
       }
     }
   }

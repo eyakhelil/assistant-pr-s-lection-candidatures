@@ -1,0 +1,491 @@
+schema: '2.0'
+stages:
+  generate:
+    cmd: python -m src.ingestion.generate_synthetic
+    deps:
+    - path: src/ingestion/generate_synthetic.py
+      hash: md5
+      md5: a7b861bbe49dfd3ff238456e9521bc74
+      size: 2831
+    - path: src/utils.py
+      hash: md5
+      md5: 84b09c541ea70ea4977a42dd8aef44ec
+      size: 1181
+    params:
+      configs/params.yaml:
+        paths:
+          raw: data/raw
+          interim: data/interim
+          processed: data/processed
+          reports: reports
+          models: models
+        seed: 42
+        synthetic:
+          n_candidates: 1500
+          duplicate_rate: 0.01
+          missing_test_rate: 0.15
+          mention_years_rate: 0.9
+          skills:
+            data_science:
+            - python
+            - pandas
+            - sklearn
+            - statistics
+            - sql
+            - tensorflow
+            - nlp
+            - visualization
+            web_dev:
+            - javascript
+            - react
+            - html
+            - css
+            - nodejs
+            - typescript
+            - rest
+            - git
+            accounting:
+            - excel
+            - audit
+            - taxation
+            - ifrs
+            - budgeting
+            - sap
+            - reporting
+            - payroll
+            hr:
+            - recruitment
+            - onboarding
+            - payroll
+            - labor_law
+            - training
+            - mediation
+            - kpi
+            - coaching
+    outs:
+    - path: data/raw/synthetic/synthetic_resumes.csv
+      hash: md5
+      md5: 5306f1cd544407c17838a8fe16ac2754
+      size: 659483
+    - path: reports/stats_generate.json
+      hash: md5
+      md5: d06e9b5b4f203f7df86a6bfcd3b2c1bd
+      size: 20
+  ingest:
+    cmd: python -m src.ingestion.ingest_resumes
+    deps:
+    - path: data/raw/synthetic/synthetic_resumes.csv
+      hash: md5
+      md5: 5306f1cd544407c17838a8fe16ac2754
+      size: 659483
+    - path: src/ingestion/ingest_resumes.py
+      hash: md5
+      md5: 20040669e37ec7127278ea886b896b71
+      size: 1425
+    params:
+      configs/params.yaml:
+        sources:
+          use_kaggle: false
+          kaggle_file: Resume.csv
+    outs:
+    - path: data/interim/resumes_raw.csv
+      hash: md5
+      md5: c00f2170fc9fd263b4261cd6b0fc3238
+      size: 674556
+    - path: reports/stats_ingest.json
+      hash: md5
+      md5: 8d98785240fcb28e66f34c1d6ff0bc7f
+      size: 67
+  validate_raw:
+    cmd: python -m src.validation.validate_raw
+    deps:
+    - path: data/interim/resumes_raw.csv
+      hash: md5
+      md5: c00f2170fc9fd263b4261cd6b0fc3238
+      size: 674556
+    - path: src/validation
+      hash: md5
+      md5: 12c713926140ba97610c7734e9477e2f.dir
+      size: 12148
+      nfiles: 8
+    params:
+      configs/params.yaml:
+        structured:
+          max_experience: 50
+          degrees:
+          - none
+          - bachelor
+          - master
+          - phd
+    outs:
+    - path: reports/stats_validate_raw.json
+      hash: md5
+      md5: 6be0cdc0b5cef1924526b584a28bb18e
+      size: 39
+  clean:
+    cmd: python -m src.preprocessing.clean_text
+    deps:
+    - path: data/interim/resumes_raw.csv
+      hash: md5
+      md5: c00f2170fc9fd263b4261cd6b0fc3238
+      size: 674556
+    - path: reports/stats_validate_raw.json
+      hash: md5
+      md5: 6be0cdc0b5cef1924526b584a28bb18e
+      size: 39
+    - path: src/preprocessing/clean_text.py
+      hash: md5
+      md5: f6031617d6870fe624f4609a6000a537
+      size: 1236
+    params:
+      configs/params.yaml:
+        text:
+          lowercase: true
+          min_chars: 200
+          max_chars: 20000
+    outs:
+    - path: data/interim/resumes_clean.csv
+      hash: md5
+      md5: a7bdd48cdc849f2eae564fdd1b8b549b
+      size: 667717
+    - path: reports/stats_clean.json
+      hash: md5
+      md5: 049c0af2010c4c378575afdfe0331cba
+      size: 125
+  build_structured:
+    cmd: python -m src.preprocessing.build_structured
+    deps:
+    - path: data/interim/resumes_clean.csv
+      hash: md5
+      md5: a7bdd48cdc849f2eae564fdd1b8b549b
+      size: 667717
+    - path: src/preprocessing/build_structured.py
+      hash: md5
+      md5: 988869bd34d05d87fc03eebcd2ad7890
+      size: 2617
+    params:
+      configs/params.yaml:
+        structured:
+          max_experience: 50
+          degrees:
+          - none
+          - bachelor
+          - master
+          - phd
+        synthetic.skills:
+          data_science:
+          - python
+          - pandas
+          - sklearn
+          - statistics
+          - sql
+          - tensorflow
+          - nlp
+          - visualization
+          web_dev:
+          - javascript
+          - react
+          - html
+          - css
+          - nodejs
+          - typescript
+          - rest
+          - git
+          accounting:
+          - excel
+          - audit
+          - taxation
+          - ifrs
+          - budgeting
+          - sap
+          - reporting
+          - payroll
+          hr:
+          - recruitment
+          - onboarding
+          - payroll
+          - labor_law
+          - training
+          - mediation
+          - kpi
+          - coaching
+        target:
+          w_years: 0.12
+          w_degree: 0.5
+          w_test: 0.03
+          w_skill: 0.6
+          bias: -1.4
+          noise_std: 0.3
+          threshold: 0.5
+    outs:
+    - path: data/interim/structured.csv
+      hash: md5
+      md5: 2adc5c2a2347076b50a2c5eb75dd5a91
+      size: 113541
+    - path: reports/stats_build_structured.json
+      hash: md5
+      md5: 69b5d31c29284a19b03d9e8009220c84
+      size: 79
+  align:
+    cmd: python -m src.alignment.align
+    deps:
+    - path: data/interim/resumes_clean.csv
+      hash: md5
+      md5: a7bdd48cdc849f2eae564fdd1b8b549b
+      size: 667717
+    - path: data/interim/structured.csv
+      hash: md5
+      md5: 2adc5c2a2347076b50a2c5eb75dd5a91
+      size: 113541
+    - path: src/alignment/align.py
+      hash: md5
+      md5: 3339269ab7f6e89cdfcb9aff9de09cea
+      size: 1017
+    outs:
+    - path: data/interim/aligned.csv
+      hash: md5
+      md5: 68b9c7d6ca1d5b878373a994bb4ca472
+      size: 710952
+    - path: reports/stats_align.json
+      hash: md5
+      md5: 4439f1bf234fb5c2fd046e211ba17ddf
+      size: 70
+  split:
+    cmd: python -m src.preprocessing.split
+    deps:
+    - path: data/interim/aligned.csv
+      hash: md5
+      md5: 68b9c7d6ca1d5b878373a994bb4ca472
+      size: 710952
+    - path: src/preprocessing/split.py
+      hash: md5
+      md5: 51b1fb896e28c6444a02b1fa7788c907
+      size: 1265
+    params:
+      configs/params.yaml:
+        seed: 42
+        split:
+          train: 0.7
+          val: 0.15
+          test: 0.15
+          inject_leak: false
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 0a311f6270b128f5935757302f2da537
+      size: 106299
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9f8f5793a7e66a0b4930fff22cba897a
+      size: 498209
+    - path: data/processed/val.csv
+      hash: md5
+      md5: 4a65f90f9fd5c5c279dcf3249ad2d377
+      size: 106708
+    - path: reports/stats_split.json
+      hash: md5
+      md5: 7231c1926c41cbe0d021c047991d6e28
+      size: 52
+  validate_final:
+    cmd: python -m src.validation.validate_final
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 0a311f6270b128f5935757302f2da537
+      size: 106299
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9f8f5793a7e66a0b4930fff22cba897a
+      size: 498209
+    - path: data/processed/val.csv
+      hash: md5
+      md5: 4a65f90f9fd5c5c279dcf3249ad2d377
+      size: 106708
+    - path: src/validation
+      hash: md5
+      md5: 12c713926140ba97610c7734e9477e2f.dir
+      size: 12148
+      nfiles: 8
+    params:
+      configs/params.yaml:
+        quality:
+          max_missing_rate: 0.2
+          max_duplicate_rate: 0.0
+          years_tolerance: 1
+        structured:
+          max_experience: 50
+          degrees:
+          - none
+          - bachelor
+          - master
+          - phd
+        text:
+          lowercase: true
+          min_chars: 200
+          max_chars: 20000
+    outs:
+    - path: reports/stats_validate_final.json
+      hash: md5
+      md5: e4fe393fc981eb9b0b34b73ab5c83ef5
+      size: 894
+  embed:
+    cmd: python -m src.fusion.embed
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 9f8f5793a7e66a0b4930fff22cba897a
+      size: 498209
+    - path: reports/stats_validate_final.json
+      hash: md5
+      md5: e4fe393fc981eb9b0b34b73ab5c83ef5
+      size: 894
+    - path: src/fusion/embed.py
+      hash: md5
+      md5: 83347aa8efd5e6ef81d46f712276013e
+      size: 1352
+    params:
+      configs/params.yaml:
+        embed:
+          method: tfidf_svd
+          dim: 64
+          minilm_model: sentence-transformers/all-MiniLM-L6-v2
+    outs:
+    - path: data/processed/emb_test.npy
+      hash: md5
+      md5: 093db3e3f5a78d1ba2cef22732f0ae71
+      size: 57728
+    - path: data/processed/emb_train.npy
+      hash: md5
+      md5: ecc685339182ef70638f11e1052c7758
+      size: 268928
+    - path: data/processed/emb_val.npy
+      hash: md5
+      md5: 9d29c6707773630919dbbd1869745919
+      size: 57728
+    - path: reports/stats_embed.json
+      hash: md5
+      md5: 29a64ed37ca56443d03d785d9f357e44
+      size: 74
+  baselines:
+    cmd: python -m src.evaluation.baselines
+    deps:
+    - path: data/processed/emb_test.npy
+      hash: md5
+      md5: 093db3e3f5a78d1ba2cef22732f0ae71
+      size: 57728
+    - path: data/processed/emb_train.npy
+      hash: md5
+      md5: ecc685339182ef70638f11e1052c7758
+      size: 268928
+    - path: src/evaluation/baselines.py
+      hash: md5
+      md5: eb2738caae1c53fa90f6f0583eab9137
+      size: 2199
+    outs:
+    - path: reports/stats_baselines.json
+      hash: md5
+      md5: e58dffd0f996e5031239cd0a565e8184
+      size: 147
+  train:
+    cmd: python -m src.train
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: adba16a52c27cca9263b4231c7b1bf11.dir
+      size: 1095678
+      nfiles: 7
+    - path: src/data
+      hash: md5
+      md5: 58d96d5a93df455db263a984a0b38c8b.dir
+      size: 20043
+      nfiles: 4
+    - path: src/models
+      hash: md5
+      md5: c3ff0c4b3b95e415be326e312053d46e.dir
+      size: 30905
+      nfiles: 22
+    - path: src/tracking.py
+      hash: md5
+      md5: 56eb28a76e24f0d107e7a575d21cfae5
+      size: 3400
+    - path: src/train.py
+      hash: md5
+      md5: 2f47ea989c40d0365bb3938e49f641f5
+      size: 13236
+    params:
+      configs/model.yaml:
+        aux_loss_weight: 0.3
+        d: 128
+        encoders:
+          text: mlp
+          struct: mlp
+        fusion:
+          name: gmu
+          dropout: 0.1
+        modalities:
+        - text
+        - struct
+        modality_dropout: 0.2
+        pos_weight:
+        train:
+          lr: 0.001
+          lr_fusion: 0.001
+          batch_size: 32
+          epochs: 50
+          patience: 8
+          weight_decay: 0.0001
+          seeds:
+          - 0
+          - 1
+          - 2
+    outs:
+    - path: models/
+      hash: md5
+      md5: 81d18752b0f04daf8c52191a4dd8dd48.dir
+      size: 1223982
+      nfiles: 3
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: adba16a52c27cca9263b4231c7b1bf11.dir
+      size: 1095678
+      nfiles: 7
+    - path: models/
+      hash: md5
+      md5: 81d18752b0f04daf8c52191a4dd8dd48.dir
+      size: 1223982
+      nfiles: 3
+    - path: src/data
+      hash: md5
+      md5: 58d96d5a93df455db263a984a0b38c8b.dir
+      size: 20043
+      nfiles: 4
+    - path: src/evaluate.py
+      hash: md5
+      md5: 57bd728569ebbf6b014b8b9f8112d7f5
+      size: 10502
+    - path: src/models
+      hash: md5
+      md5: c3ff0c4b3b95e415be326e312053d46e.dir
+      size: 30905
+      nfiles: 22
+    - path: src/tracking.py
+      hash: md5
+      md5: 56eb28a76e24f0d107e7a575d21cfae5
+      size: 3400
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: 780d63ef553c0f2c6b5b248135532c39
+      size: 1365
+    - path: reports/plots
+      hash: md5
+      md5: 0ff4a4d42bffb5ab12c79af994d42e65.dir
+      size: 46377
+      nfiles: 3
+    - path: reports/results_table.csv
+      hash: md5
+      md5: d37556463178b381bb882b42da1cdf04
+      size: 198

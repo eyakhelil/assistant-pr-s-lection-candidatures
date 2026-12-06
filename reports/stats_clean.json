@@ -1,7 +1,7 @@
 {
-  "rows_in": 303,
-  "rows_out": 300,
+  "rows_in": 1515,
+  "rows_out": 1500,
   "rejected_length": 0,
-  "rejected_duplicates": 3,
+  "rejected_duplicates": 15,
   "reject_rate": 0.0099
 }

@@ -5,3 +5,4 @@ __pycache__/
 .ruff_cache/
 mlruns/
 # data/ est géré par DVC (dvc add / dvc repro ajoutent les entrées utiles)
+/models

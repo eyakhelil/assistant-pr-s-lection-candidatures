@@ -1,0 +1,227 @@
+{
+  "fusion_concat": {
+    "modalities": "text,struct",
+    "n_params": 67075,
+    "auc_mean": 0.9638,
+    "auc_std": 0.0027,
+    "f1_macro_mean": 0.8894,
+    "f1_macro_std": 0.0128,
+    "accuracy_mean": 0.8919,
+    "accuracy_std": 0.0136,
+    "auc_no_text_mean": 0.9521,
+    "auc_no_text_std": 0.0041,
+    "auc_no_struct_mean": 0.8595,
+    "auc_no_struct_std": 0.0111,
+    "mean_epoch_time_mean": 0.6408,
+    "mean_epoch_time_std": 0.0103,
+    "per_seed": [
+      {
+        "seed": 0,
+        "auc": 0.9626130490956073,
+        "f1_macro": 0.8859697135559204,
+        "accuracy": 0.8888888888888888,
+        "auc_no_text": 0.948078165374677,
+        "auc_no_struct": 0.8676518087855297,
+        "mean_epoch_time": 0.637898381250011
+      },
+      {
+        "seed": 1,
+        "auc": 0.9618863049095608,
+        "f1_macro": 0.9036206017338093,
+        "accuracy": 0.9066666666666666,
+        "auc_no_text": 0.956233850129199,
+        "auc_no_struct": 0.8468184754521965,
+        "mean_epoch_time": 0.6323064538466077
+      },
+      {
+        "seed": 2,
+        "auc": 0.966812015503876,
+        "f1_macro": 0.8786189534256428,
+        "accuracy": 0.88,
+        "auc_no_text": 0.9521156330749355,
+        "auc_no_struct": 0.8640180878552971,
+        "mean_epoch_time": 0.6521934470589151
+      }
+    ]
+  },
+  "fusion_gmu": {
+    "modalities": "text,struct",
+    "n_params": 100099,
+    "auc_mean": 0.9709,
+    "auc_std": 0.0013,
+    "f1_macro_mean": 0.8936,
+    "f1_macro_std": 0.0092,
+    "accuracy_mean": 0.8948,
+    "accuracy_std": 0.0093,
+    "auc_no_text_mean": 0.9553,
+    "auc_no_text_std": 0.0022,
+    "auc_no_struct_mean": 0.8753,
+    "auc_no_struct_std": 0.0025,
+    "mean_epoch_time_mean": 0.6829,
+    "mean_epoch_time_std": 0.0077,
+    "per_seed": [
+      {
+        "seed": 0,
+        "auc": 0.9714954780361758,
+        "f1_macro": 0.896169820027688,
+        "accuracy": 0.8977777777777778,
+        "auc_no_text": 0.9572028423772609,
+        "auc_no_struct": 0.8760497416020671,
+        "mean_epoch_time": 0.6742160117646563
+      },
+      {
+        "seed": 1,
+        "auc": 0.9718184754521964,
+        "f1_macro": 0.9011897157457681,
+        "accuracy": 0.9022222222222223,
+        "auc_no_text": 0.9529231266149871,
+        "auc_no_struct": 0.877422480620155,
+        "mean_epoch_time": 0.6854338875002668
+      },
+      {
+        "seed": 2,
+        "auc": 0.9693959948320413,
+        "f1_macro": 0.883428981348637,
+        "accuracy": 0.8844444444444445,
+        "auc_no_text": 0.9558301033591732,
+        "auc_no_struct": 0.8724967700258398,
+        "mean_epoch_time": 0.6889204176471085
+      }
+    ]
+  },
+  "fusion_late": {
+    "modalities": "text,struct",
+    "n_params": 34308,
+    "auc_mean": 0.9716,
+    "auc_std": 0.0024,
+    "f1_macro_mean": 0.9003,
+    "f1_macro_std": 0.0045,
+    "accuracy_mean": 0.9022,
+    "accuracy_std": 0.0044,
+    "auc_no_text_mean": 0.9542,
+    "auc_no_text_std": 0.0012,
+    "auc_no_struct_mean": 0.8722,
+    "auc_no_struct_std": 0.005,
+    "mean_epoch_time_mean": 0.6191,
+    "mean_epoch_time_std": 0.0041,
+    "per_seed": [
+      {
+        "seed": 0,
+        "auc": 0.9689114987080103,
+        "f1_macro": 0.8956674260599584,
+        "accuracy": 0.8977777777777778,
+        "auc_no_text": 0.952842377260982,
+        "auc_no_struct": 0.8724160206718347,
+        "mean_epoch_time": 0.6164027666667758
+      },
+      {
+        "seed": 1,
+        "auc": 0.9727067183462532,
+        "f1_macro": 0.9047398237938751,
+        "accuracy": 0.9066666666666666,
+        "auc_no_text": 0.9549418604651162,
+        "auc_no_struct": 0.8670865633074936,
+        "mean_epoch_time": 0.6238318692307635
+      },
+      {
+        "seed": 2,
+        "auc": 0.9732719638242894,
+        "f1_macro": 0.9005704644062349,
+        "accuracy": 0.9022222222222223,
+        "auc_no_text": 0.9547803617571059,
+        "auc_no_struct": 0.8770187338501291,
+        "mean_epoch_time": 0.6172057117647081
+      }
+    ]
+  },
+  "unimodal_struct": {
+    "modalities": "struct",
+    "n_params": 8961,
+    "auc_mean": 0.9546,
+    "auc_std": 0.0014,
+    "f1_macro_mean": 0.8902,
+    "f1_macro_std": 0.0023,
+    "accuracy_mean": 0.8948,
+    "accuracy_std": 0.0026,
+    "auc_no_text_mean": 0.9546,
+    "auc_no_text_std": 0.0014,
+    "auc_no_struct_mean": 0.5,
+    "auc_no_struct_std": 0.0,
+    "mean_epoch_time_mean": 0.5075,
+    "mean_epoch_time_std": 0.0006,
+    "per_seed": [
+      {
+        "seed": 0,
+        "auc": 0.9538921188630491,
+        "f1_macro": 0.8888888888888888,
+        "accuracy": 0.8933333333333333,
+        "auc_no_text": 0.9538921188630491,
+        "auc_no_struct": 0.5,
+        "mean_epoch_time": 0.5067551714282672
+      },
+      {
+        "seed": 1,
+        "auc": 0.9536498708010335,
+        "f1_macro": 0.8888888888888888,
+        "accuracy": 0.8933333333333333,
+        "auc_no_text": 0.9536498708010335,
+        "auc_no_struct": 0.5,
+        "mean_epoch_time": 0.5078311173913433
+      },
+      {
+        "seed": 2,
+        "auc": 0.9562338501291989,
+        "f1_macro": 0.8929037064630285,
+        "accuracy": 0.8977777777777778,
+        "auc_no_text": 0.9562338501291989,
+        "auc_no_struct": 0.5,
+        "mean_epoch_time": 0.5078636125000457
+      }
+    ]
+  },
+  "unimodal_text": {
+    "modalities": "text",
+    "n_params": 25089,
+    "auc_mean": 0.8821,
+    "auc_std": 0.0018,
+    "f1_macro_mean": 0.8041,
+    "f1_macro_std": 0.0068,
+    "accuracy_mean": 0.8119,
+    "accuracy_std": 0.0068,
+    "auc_no_text_mean": 0.5,
+    "auc_no_text_std": 0.0,
+    "auc_no_struct_mean": 0.8821,
+    "auc_no_struct_std": 0.0018,
+    "mean_epoch_time_mean": 0.5216,
+    "mean_epoch_time_std": 0.003,
+    "per_seed": [
+      {
+        "seed": 0,
+        "auc": 0.880329457364341,
+        "f1_macro": 0.8090892158688769,
+        "accuracy": 0.8177777777777778,
+        "auc_no_text": 0.5,
+        "auc_no_struct": 0.880329457364341,
+        "mean_epoch_time": 0.5180827666670464
+      },
+      {
+        "seed": 1,
+        "auc": 0.8819444444444445,
+        "f1_macro": 0.7962962962962963,
+        "accuracy": 0.8044444444444444,
+        "auc_no_text": 0.5,
+        "auc_no_struct": 0.8819444444444445,
+        "mean_epoch_time": 0.5230447588234229
+      },
+      {
+        "seed": 2,
+        "auc": 0.8839631782945736,
+        "f1_macro": 0.8069221967963387,
+        "accuracy": 0.8133333333333334,
+        "auc_no_text": 0.5,
+        "auc_no_struct": 0.8839631782945736,
+        "mean_epoch_time": 0.5235310937501936
+      }
+    ]
+  }
+}
