@@ -116,3 +116,20 @@ stages:
     outs:
       - reports/results_table.csv:
           cache: false
+  eval_rigorous:
+    cmd: python -m src.evaluation.rigorous
+    deps:
+      - data/processed
+      - models/
+      - src/models
+      - src/data
+      - src/evaluate.py
+      - src/evaluation/rigorous.py
+      - src/tracking.py
+    params:
+      - configs/params.yaml: [seed, target, structured]
+    outs:
+      - reports/preds:
+          cache: false
+      - reports/task5/A:
+          cache: false

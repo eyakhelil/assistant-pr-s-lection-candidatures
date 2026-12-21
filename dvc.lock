@@ -341,8 +341,8 @@ stages:
       size: 894
     - path: src/fusion/embed.py
       hash: md5
-      md5: 83347aa8efd5e6ef81d46f712276013e
-      size: 1352
+      md5: d7211a85cec01ae3991969a9d1f3843b
+      size: 1630
     params:
       configs/params.yaml:
         embed:
@@ -362,6 +362,10 @@ stages:
       hash: md5
       md5: 9d29c6707773630919dbbd1869745919
       size: 57728
+    - path: data/processed/text_pipeline.joblib
+      hash: md5
+      md5: 1f05d4c97b09550333fb461bc0ba5257
+      size: 616590
     - path: reports/stats_embed.json
       hash: md5
       md5: 29a64ed37ca56443d03d785d9f357e44
@@ -391,13 +395,13 @@ stages:
     deps:
     - path: data/processed
       hash: md5
-      md5: adba16a52c27cca9263b4231c7b1bf11.dir
-      size: 1095678
-      nfiles: 7
+      md5: 2d5aac2d2cc05d66bc588e132be2baf7.dir
+      size: 1712268
+      nfiles: 8
     - path: src/data
       hash: md5
-      md5: 58d96d5a93df455db263a984a0b38c8b.dir
-      size: 20043
+      md5: 3ea81af574df2689ac70450d600d9346.dir
+      size: 20121
       nfiles: 4
     - path: src/models
       hash: md5
@@ -442,30 +446,37 @@ stages:
           - 0
           - 1
           - 2
+          - 3
+          - 4
+          - 5
+          - 6
+          - 7
+          - 8
+          - 9
     outs:
     - path: models/
       hash: md5
-      md5: d219a7a577908337f83e34b46faefcb4.dir
-      size: 2911872
-      nfiles: 15
+      md5: a6174b382d369339afe44474f945b898.dir
+      size: 9706880
+      nfiles: 50
   evaluate:
     cmd: python -m src.evaluate --models 
       unimodal_text,unimodal_struct,fusion_concat,fusion_late,fusion_gmu
     deps:
     - path: data/processed
       hash: md5
-      md5: adba16a52c27cca9263b4231c7b1bf11.dir
-      size: 1095678
-      nfiles: 7
+      md5: 2d5aac2d2cc05d66bc588e132be2baf7.dir
+      size: 1712268
+      nfiles: 8
     - path: models/
       hash: md5
-      md5: d219a7a577908337f83e34b46faefcb4.dir
-      size: 2911872
-      nfiles: 15
+      md5: a6174b382d369339afe44474f945b898.dir
+      size: 9706880
+      nfiles: 50
     - path: src/data
       hash: md5
-      md5: 58d96d5a93df455db263a984a0b38c8b.dir
-      size: 20043
+      md5: 3ea81af574df2689ac70450d600d9346.dir
+      size: 20121
       nfiles: 4
     - path: src/evaluate.py
       hash: md5
@@ -483,14 +494,78 @@ stages:
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: f8aa63dcaba75f30e8cd21afb1f56b28
-      size: 6694
+      md5: 46d2ccb6c36ded1ea32a14d51818eb44
+      size: 16675
     - path: reports/plots
       hash: md5
-      md5: 5d989cb0481f971a8d01be6ccb296cd9.dir
-      size: 239614
-      nfiles: 15
+      md5: a81347ca7001361d8028eae574a0dab5.dir
+      size: 817329
+      nfiles: 50
     - path: reports/results_table.csv
       hash: md5
-      md5: d96009da93aceda7de58ea862d7e5f13
+      md5: 589df831c9b001a7827c9c8bf90d23de
       size: 592
+  eval_rigorous:
+    cmd: python -m src.evaluation.rigorous
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 2d5aac2d2cc05d66bc588e132be2baf7.dir
+      size: 1712268
+      nfiles: 8
+    - path: models/
+      hash: md5
+      md5: a6174b382d369339afe44474f945b898.dir
+      size: 9706880
+      nfiles: 50
+    - path: src/data
+      hash: md5
+      md5: 3ea81af574df2689ac70450d600d9346.dir
+      size: 20121
+      nfiles: 4
+    - path: src/evaluate.py
+      hash: md5
+      md5: d0938065f99703828b1efe4cb18420bd
+      size: 10524
+    - path: src/evaluation/rigorous.py
+      hash: md5
+      md5: 6e823ea2e2245d22843a20864d187a2b
+      size: 31158
+    - path: src/models
+      hash: md5
+      md5: c3ff0c4b3b95e415be326e312053d46e.dir
+      size: 30905
+      nfiles: 22
+    - path: src/tracking.py
+      hash: md5
+      md5: 56eb28a76e24f0d107e7a575d21cfae5
+      size: 3400
+    params:
+      configs/params.yaml:
+        seed: 42
+        structured:
+          max_experience: 50
+          degrees:
+          - none
+          - bachelor
+          - master
+          - phd
+        target:
+          w_years: 0.12
+          w_degree: 0.5
+          w_test: 0.03
+          w_skill: 0.6
+          bias: -1.4
+          noise_std: 0.3
+          threshold: 0.5
+    outs:
+    - path: reports/preds
+      hash: md5
+      md5: 576ee2a83baab897cd3e5473c2a1471c.dir
+      size: 53456
+      nfiles: 52
+    - path: reports/task5/A
+      hash: md5
+      md5: f439ab50dc8cb756bd7c5651ee39a62b.dir
+      size: 289818
+      nfiles: 10

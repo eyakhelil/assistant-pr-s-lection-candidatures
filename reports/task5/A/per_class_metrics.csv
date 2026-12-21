@@ -1,0 +1,13 @@
+﻿Modèle,Classe,Précision,Rappel,F1,Support
+fusion_concat,0,0.9255,0.9062,0.9158,96
+fusion_concat,1,0.9313,0.9457,0.9385,129
+fusion_gmu,0,0.9158,0.9062,0.911,96
+fusion_gmu,1,0.9308,0.938,0.9344,129
+fusion_late,0,0.9158,0.9062,0.911,96
+fusion_late,1,0.9308,0.938,0.9344,129
+unimodal_struct,0,0.9271,0.9271,0.9271,96
+unimodal_struct,1,0.9457,0.9457,0.9457,129
+unimodal_text,0,0.8132,0.7708,0.7914,96
+unimodal_text,1,0.8358,0.8682,0.8517,129
+logreg_struct,0,0.9271,0.9271,0.9271,96
+logreg_struct,1,0.9457,0.9457,0.9457,129
