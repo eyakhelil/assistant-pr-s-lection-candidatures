@@ -1,0 +1,112 @@
+{
+  "criteria": {
+    "val_auc_mean": {
+      "weight": 0.45,
+      "direction": "maximize",
+      "desc": "AUC moyenne sur validation"
+    },
+    "val_robustness": {
+      "weight": 0.25,
+      "direction": "maximize",
+      "desc": "AUC val moyenne sous absence texte/structuré 100 % et bruit structuré σ=1"
+    },
+    "val_ece": {
+      "weight": 0.15,
+      "direction": "minimize",
+      "desc": "ECE sur validation"
+    },
+    "latency_p95_ms": {
+      "weight": 0.1,
+      "direction": "minimize",
+      "desc": "Latence CPU p95 (batch=1, TF-IDF+SVD inclus si texte utilisé)"
+    },
+    "size_mb": {
+      "weight": 0.05,
+      "direction": "minimize",
+      "desc": "Taille du checkpoint (.pt) en Mo"
+    }
+  },
+  "selected_model": "fusion_concat",
+  "selected_config": "configs\\best\\fusion_concat.yaml",
+  "selected_checkpoint": "models\\fusion_concat\\seed_2.pt",
+  "n_latency_repeats": 500,
+  "registry": {
+    "registered": true,
+    "tracking_uri": "mlruns",
+    "run_id": "49dc284079e448579bb1d745a3fefd64",
+    "registry_name": "projet6-preselection",
+    "version": "1"
+  },
+  "models": [
+    {
+      "model": "fusion_concat",
+      "val_auc_mean": 0.9715007215007215,
+      "val_auc_std": 0.001757279959658698,
+      "test_auc_mean": 0.9807978036175712,
+      "test_auc_std": 0.0016477617494424625,
+      "val_robustness": 0.8688472021805356,
+      "val_ece": 0.028083865903059228,
+      "latency_p50_ms": 1.1094500005128793,
+      "latency_p95_ms": 1.638135000575857,
+      "size_mb": 0.26239967346191406,
+      "n_params": 67075,
+      "selection_score_val": 0.8302444739185156
+    },
+    {
+      "model": "fusion_late",
+      "val_auc_mean": 0.9715969215969216,
+      "val_auc_std": 0.001263626183679714,
+      "test_auc_mean": 0.9825177648578812,
+      "test_auc_std": 0.0011771139968599223,
+      "val_robustness": 0.8639623750734863,
+      "val_ece": 0.039726640420201645,
+      "latency_p50_ms": 1.1515499991219258,
+      "latency_p95_ms": 1.4800999995713933,
+      "size_mb": 0.13752174377441406,
+      "n_params": 34308,
+      "selection_score_val": 0.7834889458892246
+    },
+    {
+      "model": "unimodal_struct",
+      "val_auc_mean": 0.9706509539842874,
+      "val_auc_std": 0.0012217650681348286,
+      "test_auc_mean": 0.9848594961240311,
+      "test_auc_std": 0.0007766224185106149,
+      "val_robustness": 0.7552803163914276,
+      "val_ece": 0.03440761794446088,
+      "latency_p50_ms": 0.1569500000186963,
+      "latency_p95_ms": 0.20492999956331912,
+      "size_mb": 0.021538734436035156,
+      "n_params": 4673,
+      "selection_score_val": 0.7085640008474402
+    },
+    {
+      "model": "fusion_gmu",
+      "val_auc_mean": 0.9699855699855698,
+      "val_auc_std": 0.0023546532215416136,
+      "test_auc_mean": 0.9809027777777779,
+      "test_auc_std": 0.0027851049336149007,
+      "val_robustness": 0.8882288493399605,
+      "val_ece": 0.051994781771467796,
+      "latency_p50_ms": 1.1896500018337974,
+      "latency_p95_ms": 1.5917349983283202,
+      "size_mb": 0.38927650451660156,
+      "n_params": 100099,
+      "selection_score_val": 0.7080193700544989
+    },
+    {
+      "model": "unimodal_text",
+      "val_auc_mean": 0.8943963443963444,
+      "val_auc_std": 0.0020898268004894537,
+      "test_auc_mean": 0.88062419250646,
+      "test_auc_std": 0.0027780105483817463,
+      "val_robustness": 0.7629308962642295,
+      "val_ece": 0.05449006049583355,
+      "latency_p50_ms": 0.7717499993304955,
+      "latency_p95_ms": 1.0038000013082635,
+      "size_mb": 0.035943031311035156,
+      "n_params": 8449,
+      "selection_score_val": 0.10668774813698066
+    }
+  ]
+}

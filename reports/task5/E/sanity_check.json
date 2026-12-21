@@ -1,0 +1,6 @@
+{
+  "spearman_ig_global": -0.0892,
+  "spearman_ig_abs": 0.5599,
+  "spearman_shapley_text": 0.044,
+  "spearman_shapley_struct": 0.0643
+}

@@ -133,3 +133,72 @@ stages:
           cache: false
       - reports/task5/A:
           cache: false
+  ablation:
+    cmd: python -m src.ablation
+    deps:
+      - data/processed
+      - models/
+      - configs/best
+      - src/ablation.py
+      - src/data
+      - src/models
+      - src/train.py
+      - src/evaluate.py
+      - src/evaluation/rigorous.py
+      - src/tracking.py
+    params:
+      - configs/params.yaml: [seed, structured, quality]
+    outs:
+      - reports/task5/C:
+          cache: false
+  robustness:
+    cmd: python -m src.robustness
+    deps:
+      - data/processed
+      - models/
+      - configs/best
+      - src/robustness.py
+      - src/data
+      - src/models
+      - src/train.py
+      - src/evaluate.py
+      - src/evaluation/rigorous.py
+      - src/tracking.py
+    params:
+      - configs/params.yaml: [seed, embed, structured]
+    outs:
+      - reports/task5/D:
+          cache: false
+  explain:
+    cmd: python -m src.explain
+    deps:
+      - data/processed
+      - models/
+      - src/explain.py
+      - src/ablation.py
+      - src/data
+      - src/models
+      - src/evaluate.py
+      - src/tracking.py
+    params:
+      - configs/params.yaml: [seed, structured]
+    outs:
+      - reports/task5/E:
+          cache: false
+  select_model:
+    cmd: python -m src.select_model
+    deps:
+      - data/processed
+      - models/
+      - configs/best
+      - src/select_model.py
+      - src/data
+      - src/models
+      - src/evaluate.py
+      - src/evaluation/rigorous.py
+      - src/tracking.py
+    params:
+      - configs/params.yaml: [seed, structured, mlflow]
+    outs:
+      - reports/task5/F:
+          cache: false

@@ -1,0 +1,114 @@
+[
+  {
+    "model": "unimodal_text",
+    "study_name": "projet6_unimodal_text",
+    "n_trials_total": 52,
+    "n_complete": 24,
+    "n_pruned": 28,
+    "best_trial": 5,
+    "best_val_auc": 0.894621,
+    "best_config_path": "configs\\best\\unimodal_text.yaml",
+    "best_params": {
+      "d": 64,
+      "encoder_dropout": 0.4744427686266666,
+      "head_dropout": 0.4828160165372797,
+      "lr": 0.002661901888489057,
+      "batch_size": 64,
+      "weight_decay": 5.762487216478604e-05
+    }
+  },
+  {
+    "model": "unimodal_struct",
+    "study_name": "projet6_unimodal_struct",
+    "n_trials_total": 53,
+    "n_complete": 31,
+    "n_pruned": 21,
+    "best_trial": 43,
+    "best_val_auc": 0.971781,
+    "best_config_path": "configs\\best\\unimodal_struct.yaml",
+    "best_params": {
+      "d": 64,
+      "encoder_dropout": 0.14921789797545204,
+      "head_dropout": 0.11733590738779129,
+      "lr": 0.002060699745397439,
+      "batch_size": 64,
+      "weight_decay": 1.788998715035304e-05
+    }
+  },
+  {
+    "model": "fusion_concat",
+    "study_name": "projet6_fusion_concat",
+    "n_trials_total": 57,
+    "n_complete": 37,
+    "n_pruned": 20,
+    "best_trial": 31,
+    "best_val_auc": 0.973024,
+    "best_config_path": "configs\\best\\fusion_concat.yaml",
+    "best_params": {
+      "d": 128,
+      "encoder_dropout": 0.44353810581551284,
+      "head_dropout": 0.0463232851908713,
+      "modality_dropout": 0.2595484226837725,
+      "aux_loss_weight": 0.00522748825676771,
+      "lr": 0.0027867904302132096,
+      "lr_fusion": 0.0003606321486899647,
+      "batch_size": 32,
+      "weight_decay": 0.003119178489454643
+    }
+  },
+  {
+    "model": "fusion_late",
+    "study_name": "projet6_fusion_late",
+    "n_trials_total": 58,
+    "n_complete": 25,
+    "n_pruned": 33,
+    "best_trial": 38,
+    "best_val_auc": 0.972663,
+    "best_config_path": "configs\\best\\fusion_late.yaml",
+    "best_params": {
+      "d": 128,
+      "encoder_dropout": 0.19211625512048983,
+      "head_dropout": 0.13918508049409606,
+      "modality_dropout": 0.04330650002867093,
+      "aux_loss_weight": 0.01614868184144759,
+      "lr": 0.008308700719208884,
+      "lr_fusion": 0.00047034441691032395,
+      "batch_size": 64,
+      "weight_decay": 0.0008189975558718478
+    }
+  },
+  {
+    "model": "fusion_gmu",
+    "study_name": "projet6_fusion_gmu",
+    "n_trials_total": 56,
+    "n_complete": 41,
+    "n_pruned": 15,
+    "best_trial": 36,
+    "best_val_auc": 0.972743,
+    "best_config_path": "configs\\best\\fusion_gmu.yaml",
+    "best_params": {
+      "d": 128,
+      "encoder_dropout": 0.4037905993936718,
+      "head_dropout": 0.1539405381852385,
+      "modality_dropout": 0.22363566347035957,
+      "aux_loss_weight": 0.2829724122505627,
+      "lr": 0.004343720031098378,
+      "lr_fusion": 0.00677794555453412,
+      "batch_size": 16,
+      "weight_decay": 0.0036784077333258487
+    }
+  },
+  {
+    "model": "logreg_struct",
+    "study_name": "projet6_logreg_struct",
+    "n_trials_total": 30,
+    "n_complete": 30,
+    "n_pruned": 0,
+    "best_trial": 10,
+    "best_val_auc": 0.97134,
+    "best_config_path": "configs\\best\\logreg_struct.yaml",
+    "best_params": {
+      "C": 0.21233017136082752
+    }
+  }
+]

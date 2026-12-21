@@ -1,0 +1,182 @@
+{
+  "base_fusion_val": "fusion_late",
+  "val_scores": {
+    "fusion_concat": 0.9715007215007215,
+    "fusion_late": 0.9715969215969216,
+    "fusion_gmu": 0.9699855699855698
+  },
+  "note": "encodeurs figés vs affinés : non applicable (TF-IDF+SVD)",
+  "ablations": {
+    "complet": {
+      "label": "complet (fusion_late)",
+      "auc_mean": 0.9825,
+      "auc_std": 0.0012,
+      "delta_vs_base": 0.0,
+      "wilcoxon_p": null,
+      "per_seed_auc": [
+        0.984,
+        0.9828,
+        0.9824,
+        0.983,
+        0.9828,
+        0.9825,
+        0.9839,
+        0.9805,
+        0.9827,
+        0.9805
+      ]
+    },
+    "no_text": {
+      "label": "sans texte",
+      "auc_mean": 0.9845,
+      "auc_std": 0.0013,
+      "delta_vs_base": 0.002,
+      "wilcoxon_p": 0.009765625,
+      "per_seed_auc": [
+        0.9835,
+        0.9843,
+        0.9855,
+        0.9835,
+        0.9824,
+        0.9871,
+        0.9846,
+        0.9839,
+        0.9856,
+        0.9846
+      ]
+    },
+    "no_struct": {
+      "label": "sans structuré",
+      "auc_mean": 0.8794,
+      "auc_std": 0.0033,
+      "delta_vs_base": -0.1031,
+      "wilcoxon_p": 0.001953125,
+      "per_seed_auc": [
+        0.8772,
+        0.8772,
+        0.8765,
+        0.8824,
+        0.8813,
+        0.8804,
+        0.8741,
+        0.8787,
+        0.8855,
+        0.8808
+      ]
+    },
+    "fusion_concat": {
+      "label": "fusion -> concat",
+      "auc_mean": 0.9832,
+      "auc_std": 0.001,
+      "delta_vs_base": 0.0007,
+      "wilcoxon_p": 0.556640625,
+      "per_seed_auc": [
+        0.983,
+        0.9826,
+        0.9851,
+        0.9834,
+        0.9837,
+        0.9813,
+        0.9826,
+        0.9843,
+        0.9826,
+        0.9833
+      ]
+    },
+    "fusion_gmu": {
+      "label": "fusion -> GMU",
+      "auc_mean": 0.9819,
+      "auc_std": 0.0018,
+      "delta_vs_base": -0.0006,
+      "wilcoxon_p": 0.431640625,
+      "per_seed_auc": [
+        0.9808,
+        0.9813,
+        0.9822,
+        0.9845,
+        0.979,
+        0.9825,
+        0.9849,
+        0.9818,
+        0.9806,
+        0.9811
+      ]
+    },
+    "modality_dropout_0": {
+      "label": "modality_dropout=0",
+      "auc_mean": 0.9839,
+      "auc_std": 0.0012,
+      "delta_vs_base": 0.0013,
+      "wilcoxon_p": 0.01953125,
+      "per_seed_auc": [
+        0.9829,
+        0.9845,
+        0.9841,
+        0.984,
+        0.9852,
+        0.9837,
+        0.9853,
+        0.9848,
+        0.9824,
+        0.9816
+      ]
+    },
+    "aux_loss_weight_0": {
+      "label": "aux_loss_weight=0",
+      "auc_mean": 0.9826,
+      "auc_std": 0.0012,
+      "delta_vs_base": 0.0001,
+      "wilcoxon_p": 0.68359375,
+      "per_seed_auc": [
+        0.9843,
+        0.9829,
+        0.9828,
+        0.9829,
+        0.9836,
+        0.9825,
+        0.9837,
+        0.9803,
+        0.9826,
+        0.9807
+      ]
+    },
+    "no_augment": {
+      "label": "sans augmentation",
+      "auc_mean": 0.9823,
+      "auc_std": 0.001,
+      "delta_vs_base": -0.0002,
+      "wilcoxon_p": 0.4921875,
+      "per_seed_auc": [
+        0.9834,
+        0.983,
+        0.9805,
+        0.982,
+        0.9832,
+        0.9829,
+        0.9831,
+        0.9811,
+        0.9825,
+        0.981
+      ]
+    },
+    "no_skill_match": {
+      "label": "sans skill_match",
+      "auc_mean": 0.9299,
+      "auc_std": 0.0032,
+      "delta_vs_base": -0.0527,
+      "wilcoxon_p": 0.001953125,
+      "per_seed_auc": [
+        0.9321,
+        0.933,
+        0.9337,
+        0.9285,
+        0.9254,
+        0.9313,
+        0.928,
+        0.9247,
+        0.9297,
+        0.9323
+      ]
+    }
+  }
+}

@@ -14,17 +14,21 @@ DEFAULT_TEST_FILL = 65.0
 
 
 def _build_struct_matrix(df, params):
-    """Extrait les 5 variables structurées dans l'ordre attendu par le modèle."""
+    """Extrait les variables structurées dans l'ordre attendu (en excluant d'éventuelles drop_cols)."""
     degrees = params["structured"]["degrees"]
     degree_map = {d: float(i) for i, d in enumerate(degrees)}
     test_fill = float(params["structured"].get("test_fill", DEFAULT_TEST_FILL))
+    drop_cols = set(params["structured"].get("drop_cols", []))
 
-    years = df["years_experience"].to_numpy(dtype=np.float32)
-    degree_idx = df["degree_level"].map(degree_map).to_numpy(dtype=np.float32)
-    test_filled = df["test_score"].fillna(test_fill).to_numpy(dtype=np.float32)
-    has_test = df["has_test"].to_numpy(dtype=np.float32)
-    skill_match = df["skill_match"].to_numpy(dtype=np.float32)
-    return np.column_stack([years, degree_idx, test_filled, has_test, skill_match]).astype(np.float32)
+    cols_data = {
+        "years_experience": df["years_experience"].to_numpy(dtype=np.float32),
+        "degree_idx": df["degree_level"].map(degree_map).to_numpy(dtype=np.float32),
+        "test_filled": df["test_score"].fillna(test_fill).to_numpy(dtype=np.float32),
+        "has_test": df["has_test"].to_numpy(dtype=np.float32),
+        "skill_match": df["skill_match"].to_numpy(dtype=np.float32),
+    }
+    active = [c for c in STRUCT_COLS if c not in drop_cols]
+    return np.column_stack([cols_data[c] for c in active]).astype(np.float32)
 
 
 def _compute_stats(struct_matrix):
@@ -75,6 +79,8 @@ class MultimodalDataset(Dataset):
         self.d_text = int(emb.shape[1])
         self.candidate_ids = df["candidate_id"].tolist()
         self.emb = emb
+        drop_cols = set(self.params["structured"].get("drop_cols", []))
+        self.struct_cols = [c for c in STRUCT_COLS if c not in drop_cols]
         self.raw_struct = _build_struct_matrix(df, self.params)
         self.y = df["label"].to_numpy(dtype=np.float32)
 
@@ -94,6 +100,7 @@ class MultimodalDataset(Dataset):
         # (si test_score manque, test_filled est imputé et has_test=0 reste une feature).
         self.mask_text = np.isfinite(self.emb).all(axis=1).astype(np.float32)
         self.mask_struct = np.isfinite(self.raw_struct).all(axis=1).astype(np.float32)
+        self._has_test_raw = df["has_test"].to_numpy(dtype=np.float32)
 
     def __len__(self):
         return len(self.y)
@@ -115,16 +122,18 @@ class MultimodalDataset(Dataset):
         max_exp = float(self.params["structured"]["max_experience"])
         years_tol = float(self.params["quality"]["years_tolerance"])
 
-        if years_std > 0:
+        if years_std > 0 and "years_experience" in self.struct_cols:
+            y_idx = self.struct_cols.index("years_experience")
             delta_y = float(torch.randn(1, generator=self._rng).item() * years_std)
             half_tol = 0.5 * years_tol
             delta_y = max(-half_tol, min(half_tol, delta_y))
-            raw_s[0] = float(np.clip(raw_s[0] + delta_y, 0.0, max_exp))
+            raw_s[y_idx] = float(np.clip(raw_s[y_idx] + delta_y, 0.0, max_exp))
 
-        if has_test and test_std > 0:
+        if has_test and test_std > 0 and "test_filled" in self.struct_cols:
+            t_idx = self.struct_cols.index("test_filled")
             delta_t = float(torch.randn(1, generator=self._rng).item() * test_std)
             delta_t = max(-2.0 * test_std, min(2.0 * test_std, delta_t))
-            raw_s[2] = float(np.clip(raw_s[2] + delta_t, 0.0, 100.0))
+            raw_s[t_idx] = float(np.clip(raw_s[t_idx] + delta_t, 0.0, 100.0))
         return raw_s
 
     def _augment_text_emb(self, text_tensor):
@@ -152,7 +161,7 @@ class MultimodalDataset(Dataset):
         if self.train and self.transforms is None:
             if m_struct == 1.0:
                 # Le bruit sur test_score ne s'applique que si le test est réellement présent (has_test == 1).
-                raw_s = self._augment_raw_struct(raw_s, has_test=(raw_s[3] == 1.0))
+                raw_s = self._augment_raw_struct(raw_s, has_test=(self._has_test_raw[idx] == 1.0))
             if m_text == 1.0:
                 text = self._augment_text_emb(text)
 

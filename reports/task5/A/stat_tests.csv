@@ -1,5 +1,5 @@
 ﻿comparaison,modele_A,modele_B,test,n,n10,n01,statistique,p_value,p_holm,significatif_0.05
-meilleure_fusion_vs_meilleur_unimodal,fusion_gmu,unimodal_struct,McNemar,225,1.0,4.0,0.8,0.375,0.75,False
-meilleure_fusion_vs_meilleur_unimodal,fusion_gmu,unimodal_struct,Wilcoxon_AUC,10,,,0.0,0.001953125,0.00390625,True
-meilleure_fusion_vs_fusion_concat,fusion_gmu,fusion_concat,McNemar,225,0.0,1.0,0.0,1.0,1.0,False
-meilleure_fusion_vs_fusion_concat,fusion_gmu,fusion_concat,Wilcoxon_AUC,10,,,25.0,0.845703125,0.845703125,False
+meilleure_fusion_vs_meilleur_unimodal,fusion_late,unimodal_struct,McNemar,225,1.0,6.0,2.2857142857142856,0.125,0.25,False
+meilleure_fusion_vs_meilleur_unimodal,fusion_late,unimodal_struct,Wilcoxon_AUC,10,,,1.0,0.00390625,0.0078125,True
+meilleure_fusion_vs_fusion_concat,fusion_late,fusion_concat,McNemar,225,2.0,3.0,0.0,1.0,1.0,False
+meilleure_fusion_vs_fusion_concat,fusion_late,fusion_concat,Wilcoxon_AUC,10,,,10.0,0.083984375,0.083984375,False

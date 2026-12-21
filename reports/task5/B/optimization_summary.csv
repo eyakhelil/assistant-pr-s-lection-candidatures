@@ -1,0 +1,7 @@
+﻿Modèle,Essais totaux,Complétés,Élagués,Meilleur essai,Meilleure AUC val (graines 0-1),Config
+unimodal_text,52,24,28,5,0.894621,configs\best\unimodal_text.yaml
+unimodal_struct,53,31,21,43,0.971781,configs\best\unimodal_struct.yaml
+fusion_concat,57,37,20,31,0.973024,configs\best\fusion_concat.yaml
+fusion_late,58,25,33,38,0.972663,configs\best\fusion_late.yaml
+fusion_gmu,56,41,15,36,0.972743,configs\best\fusion_gmu.yaml
+logreg_struct,30,30,0,10,0.97134,configs\best\logreg_struct.yaml

@@ -13,6 +13,7 @@ import mlflow
 import numpy as np
 import pandas as pd
 import torch
+import yaml
 from scipy.stats import binomtest, wilcoxon
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -60,6 +61,11 @@ def parse_args(argv=None):
     )
     parser.add_argument("--out-dir", default=None, help="Répertoire de sortie (défaut: reports/task5/A)")
     parser.add_argument("--preds-dir", default=None, help="Répertoire des probabilités (défaut: reports/preds)")
+    parser.add_argument(
+        "--logreg-config",
+        default="configs/best/logreg_struct.yaml",
+        help="Config YAML optionnelle pour logreg_struct (paramètre C)",
+    )
     return parser.parse_args(argv)
 
 
@@ -176,8 +182,15 @@ def expected_calibration_error(y_true, y_prob, n_bins=10):
     return float(ece), np.array(bin_confs), np.array(bin_accs), bin_counts
 
 
-def fit_logreg_struct_baseline(params):
+def fit_logreg_struct_baseline(params, c_reg=None, logreg_config_path="configs/best/logreg_struct.yaml"):
     """Entraîne la régression logistique sur les 5 variables structurées (train uniquement)."""
+    if c_reg is None and logreg_config_path and Path(logreg_config_path).exists():
+        with open(logreg_config_path, encoding="utf-8") as f:
+            lr_cfg = yaml.safe_load(f) or {}
+        if "C" in lr_cfg:
+            c_reg = float(lr_cfg["C"])
+    c_val = float(1.0 if c_reg is None else c_reg)
+
     processed_dir = paths(params)["processed"]
     train_df = pd.read_csv(processed_dir / "train.csv")
     test_df = pd.read_csv(processed_dir / "test.csv")
@@ -188,7 +201,7 @@ def fit_logreg_struct_baseline(params):
     x_train_std = (np.nan_to_num(x_train, nan=0.0) - mean) / std
     x_test_std = (np.nan_to_num(x_test, nan=0.0) - mean) / std
 
-    clf = LogisticRegression(max_iter=1000, random_state=int(params["seed"]))
+    clf = LogisticRegression(C=c_val, max_iter=1000, random_state=int(params["seed"]))
     clf.fit(x_train_std, train_df["label"].to_numpy(dtype=int))
     prob_test = clf.predict_proba(x_test_std)[:, 1].astype(np.float32)
     return prob_test, clf
@@ -472,6 +485,7 @@ def run_rigorous_evaluation(
     n_bootstrap=2000,
     out_dir=None,
     preds_dir=None,
+    logreg_config_path="configs/best/logreg_struct.yaml",
     log=None,
 ):
     """Exécute l'évaluation rigoureuse complète et sauvegarde artefacts + métriques MLflow."""
@@ -548,7 +562,9 @@ def run_rigorous_evaluation(
         val_aucs_by_model[model_name] = val_aucs
 
     # Baseline régression logistique sur les 5 variables structurées (fit sur train uniquement).
-    logreg_prob, logreg_clf = fit_logreg_struct_baseline(params)
+    logreg_prob, logreg_clf = fit_logreg_struct_baseline(
+        params, logreg_config_path=logreg_config_path
+    )
     np.save(preds_dir / "logreg_struct.npy", logreg_prob)
     logreg_pred = (logreg_prob >= threshold).astype(int)
     seed_probs_by_model["logreg_struct"] = logreg_prob[None, :]
@@ -658,6 +674,7 @@ def run_rigorous_evaluation(
     full_summary = {
         "n_bootstrap": int(n_bootstrap),
         "threshold": threshold,
+        "logreg_C": float(logreg_clf.C),
         "best_fusion_val": best_fusion,
         "best_unimodal_val": best_unimodal,
         "models": summary_models,
@@ -673,6 +690,7 @@ def run_rigorous_evaluation(
             "git_commit": get_git_hash(),
             "dvc_lock_hash": get_dvc_lock_hash(),
             "n_bootstrap": int(n_bootstrap),
+            "logreg_C": float(logreg_clf.C),
             "best_fusion_val": best_fusion or "none",
             "best_unimodal_val": best_unimodal or "none",
         })
@@ -736,6 +754,7 @@ def main(argv=None):
         n_bootstrap=args.n_bootstrap,
         out_dir=args.out_dir,
         preds_dir=args.preds_dir,
+        logreg_config_path=args.logreg_config,
         log=log,
     )
 

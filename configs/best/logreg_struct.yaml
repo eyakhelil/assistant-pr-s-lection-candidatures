@@ -1,0 +1,4 @@
+model: logreg_struct
+C: 0.21233017136082752
+max_iter: 1000
+best_val_auc: 0.9713403880070547

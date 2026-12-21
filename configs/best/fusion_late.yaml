@@ -1,0 +1,35 @@
+modalities:
+- text
+- struct
+d: 128
+encoders:
+  text:
+    name: mlp
+    dropout: 0.19211625512048983
+  struct:
+    name: mlp
+    dropout: 0.19211625512048983
+fusion:
+  name: late
+  dropout: 0.13918508049409606
+modality_dropout: 0.04330650002867093
+aux_loss_weight: 0.01614868184144759
+pos_weight: null
+train:
+  lr: 0.008308700719208884
+  lr_fusion: 0.00047034441691032395
+  batch_size: 64
+  epochs: 50
+  patience: 8
+  weight_decay: 0.0008189975558718478
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9

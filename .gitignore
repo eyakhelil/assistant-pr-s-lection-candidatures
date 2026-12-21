@@ -4,5 +4,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 mlruns/
+optuna_ckpts/
 # data/ est géré par DVC (dvc add / dvc repro ajoutent les entrées utiles)
 /models

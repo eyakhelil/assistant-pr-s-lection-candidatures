@@ -1,5 +1,6 @@
 """Entraînement des modèles multimodaux et unimodaux avec suivi MLflow et early stopping."""
 import argparse
+from contextlib import nullcontext
 import copy
 import json
 import os
@@ -166,7 +167,18 @@ def _prepare_smoke_loaders(loaders):
     }
 
 
-def train_seed(cfg, params, model_config_path, model_name, seed, smoke=False, log=None):
+def train_seed(
+    cfg,
+    params,
+    model_config_path,
+    model_name,
+    seed,
+    smoke=False,
+    log=None,
+    models_dir=None,
+    epoch_callback=None,
+    log_mlflow=True,
+):
     """Entraîne un modèle pour une graine donnée, sauvegarde le meilleur modèle et logge MLflow."""
     _set_all_seeds(seed)
     device = torch.device("cpu" if smoke or not torch.cuda.is_available() else "cuda")
@@ -198,7 +210,7 @@ def train_seed(cfg, params, model_config_path, model_name, seed, smoke=False, lo
             optimizer, mode="max", factor=0.5, patience=max(1, patience // 2)
         )
 
-    models_root = paths(params).get("models", Path("models"))
+    models_root = Path(models_dir) if models_dir else paths(params).get("models", Path("models"))
     out_dir = models_root / model_name
     out_dir.mkdir(parents=True, exist_ok=True)
     ckpt_path = out_dir / f"seed_{seed}.pt"
@@ -209,9 +221,13 @@ def train_seed(cfg, params, model_config_path, model_name, seed, smoke=False, lo
     epochs_no_improve = 0
     epoch_times = []
 
-    with mlflow_run(params, run_name=run_label):
-        log_model_params_and_tags(cfg, seed=seed, extra_params={"smoke": smoke, "model_name": model_name})
-        mlflow.log_metric("n_params", n_params)
+    ctx = mlflow_run(params, run_name=run_label) if log_mlflow else nullcontext()
+    with ctx:
+        if log_mlflow:
+            log_model_params_and_tags(
+                cfg, seed=seed, extra_params={"smoke": smoke, "model_name": model_name}
+            )
+            mlflow.log_metric("n_params", n_params)
 
         for epoch in range(1, epochs + 1):
             t0 = time.perf_counter()
@@ -241,10 +257,11 @@ def train_seed(cfg, params, model_config_path, model_name, seed, smoke=False, lo
             else:
                 scheduler.step(val_auc)
 
-            mlflow.log_metrics(
-                {"train_loss": train_loss, "val_loss": val_loss, "val_auc": val_auc},
-                step=epoch,
-            )
+            if log_mlflow:
+                mlflow.log_metrics(
+                    {"train_loss": train_loss, "val_loss": val_loss, "val_auc": val_auc},
+                    step=epoch,
+                )
             if log is not None:
                 log.info(
                     json.dumps({
@@ -266,8 +283,13 @@ def train_seed(cfg, params, model_config_path, model_name, seed, smoke=False, lo
                 epochs_no_improve = 0
             else:
                 epochs_no_improve += 1
-                if epochs_no_improve >= patience:
-                    break
+
+            # Callback par époque (ex: report + pruning Optuna) avant éventuel arrêt anticipé.
+            if epoch_callback is not None:
+                epoch_callback(epoch, val_auc, val_loss)
+
+            if epochs_no_improve >= patience:
+                break
 
         model.load_state_dict(best_state)
         _, val_auc_no_text = evaluate_split(model, loaders["val"], cfg, device, mask_modality="text")
@@ -290,15 +312,16 @@ def train_seed(cfg, params, model_config_path, model_name, seed, smoke=False, lo
             ckpt_path,
         )
 
-        mlflow.log_metrics({
-            "best_val_auc": best_val_auc,
-            "mean_epoch_time": mean_epoch_time,
-            "val_auc_no_text": val_auc_no_text,
-            "val_auc_no_struct": val_auc_no_struct,
-        })
-        mlflow.log_artifact(str(ckpt_path))
-        if Path(model_config_path).exists():
-            mlflow.log_artifact(str(model_config_path))
+        if log_mlflow:
+            mlflow.log_metrics({
+                "best_val_auc": best_val_auc,
+                "mean_epoch_time": mean_epoch_time,
+                "val_auc_no_text": val_auc_no_text,
+                "val_auc_no_struct": val_auc_no_struct,
+            })
+            mlflow.log_artifact(str(ckpt_path))
+            if model_config_path and Path(model_config_path).exists():
+                mlflow.log_artifact(str(model_config_path))
 
         if log is not None:
             log.info(

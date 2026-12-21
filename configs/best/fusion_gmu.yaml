@@ -1,0 +1,35 @@
+modalities:
+- text
+- struct
+d: 128
+encoders:
+  text:
+    name: mlp
+    dropout: 0.4037905993936718
+  struct:
+    name: mlp
+    dropout: 0.4037905993936718
+fusion:
+  name: gmu
+  dropout: 0.1539405381852385
+modality_dropout: 0.22363566347035957
+aux_loss_weight: 0.2829724122505627
+pos_weight: null
+train:
+  lr: 0.004343720031098378
+  lr_fusion: 0.00677794555453412
+  batch_size: 16
+  epochs: 50
+  patience: 8
+  weight_decay: 0.0036784077333258487
+  seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9

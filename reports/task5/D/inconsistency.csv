@@ -1,0 +1,4 @@
+﻿model,auc_clean,auc_vs_y_text,auc_vs_y_struct,conf_clean,conf_inconsistent,conf_delta,n_disagree_text_struct,follow_text_on_disagree,follow_struct_on_disagree,mean_abs_diff_text,mean_abs_diff_struct
+fusion_concat,0.9812,0.5633,0.9837,0.9191,0.9142,-0.0049,109,0.0459,0.9541,0.4222,0.0359
+fusion_late,0.9834,0.5571,0.9835,0.9313,0.9237,-0.0076,109,0.0459,0.9541,0.4332,0.0296
+fusion_gmu,0.9823,0.5813,0.9841,0.9203,0.9143,-0.006,109,0.0642,0.9358,0.4179,0.0407
