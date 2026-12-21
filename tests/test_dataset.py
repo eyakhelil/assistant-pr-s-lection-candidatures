@@ -45,20 +45,59 @@ def test_real_batch_shapes(params, processed_dir):
 def test_masks_correct_on_real_data(params, processed_dir, splits):
     ds_val = MultimodalDataset("val", params=params, train=False)
     df_val = splits["val"]
-    expected_mask = df_val["has_test"].to_numpy(dtype=np.float32)
+    assert (df_val["has_test"] == 0).any(), "le split val doit contenir des tests manquants"
 
     for i in range(len(ds_val)):
         item = ds_val[i]
         assert item["mask"]["text"] == 1.0
-        assert item["mask"]["struct"] == float(expected_mask[i])
+        # Toutes les colonnes structurées sont finies (test_score NaN est imputé), donc mask_struct = 1.0.
+        assert item["mask"]["struct"] == 1.0
 
-    # Vérifie que collate_fn met bien à zéro les vecteurs structurés lorsque mask["struct"] == 0.0
     batch = collate_fn([ds_val[i] for i in range(len(ds_val))])
     assert torch.equal(batch["mask"]["text"], torch.ones(len(ds_val)))
-    assert torch.equal(batch["mask"]["struct"], torch.from_numpy(expected_mask))
-    absent = batch["mask"]["struct"] == 0.0
-    if absent.any():
-        assert torch.all(batch["inputs"]["struct"][absent] == 0.0)
+    assert torch.equal(batch["mask"]["struct"], torch.ones(len(ds_val)))
+
+    # Vérifie que has_test=0 n'efface plus la modalité structurée et reste encodé en entrée.
+    no_test = torch.from_numpy((df_val["has_test"] == 0).to_numpy())
+    has_test_mask = ~no_test
+    assert not torch.all(batch["inputs"]["struct"][no_test] == 0.0)
+    assert batch["inputs"]["struct"][no_test, 3].max() < batch["inputs"]["struct"][has_test_mask, 3].min()
+
+
+def test_mask_struct_depends_only_on_finiteness(params, tmp_path):
+    """Vérifie que mask_struct vaut 0 uniquement si une variable structurée est non finie."""
+    from copy import deepcopy
+    import pandas as pd
+
+    p = deepcopy(params)
+    proc = tmp_path / "processed"
+    proc.mkdir()
+    p["paths"]["processed"] = str(proc)
+
+    # Ligne 0 : test_score manquant (has_test=0) mais variables finies -> mask_struct == 1.0.
+    # Ligne 1 : years_experience manquant (NaN) -> mask_struct == 0.0.
+    # Ligne 2 : toutes les variables valides -> mask_struct == 1.0.
+    df = pd.DataFrame({
+        "candidate_id": ["c0", "c1", "c2"],
+        "years_experience": [4.0, np.nan, 7.0],
+        "degree_level": ["master", "bachelor", "phd"],
+        "test_score": [np.nan, 72.0, 81.0],
+        "has_test": [0, 1, 1],
+        "skill_match": [3, 2, 5],
+        "label": [0, 1, 1],
+    })
+    df.to_csv(proc / "train.csv", index=False)
+    np.save(proc / "emb_train.npy", np.ones((3, 4), dtype=np.float32))
+
+    ds = MultimodalDataset("train", params=p, train=False)
+    assert ds[0]["mask"]["struct"] == 1.0
+    assert ds[1]["mask"]["struct"] == 0.0
+    assert ds[2]["mask"]["struct"] == 1.0
+
+    batch = collate_fn([ds[0], ds[1], ds[2]])
+    assert torch.equal(batch["mask"]["struct"], torch.tensor([1.0, 0.0, 1.0]))
+    assert not torch.all(batch["inputs"]["struct"][0] == 0.0)
+    assert torch.all(batch["inputs"]["struct"][1] == 0.0)
 
 
 def test_collate_fn_absent_modalities():

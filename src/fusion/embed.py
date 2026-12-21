@@ -16,12 +16,18 @@ if __name__ == "__main__":
         m = SentenceTransformer(e["minilm_model"])
         enc = {k: m.encode(v["text"].tolist(), show_progress_bar=False) for k, v in sp.items()}
     else:
+        import joblib
         from sklearn.decomposition import TruncatedSVD
         from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.pipeline import Pipeline
+
         tf = TfidfVectorizer(max_features=5000, ngram_range=(1, 2), min_df=2)
         xtr = tf.fit_transform(sp["train"]["text"])
         svd = TruncatedSVD(min(e["dim"], xtr.shape[1] - 1), random_state=p["seed"]).fit(xtr)
-        enc = {k: svd.transform(tf.transform(v["text"])) for k, v in sp.items()}
+        # Regroupe vectorisation TF-IDF et SVD (ajustés sur train uniquement) pour réutilisation.
+        pipe = Pipeline([("tfidf", tf), ("svd", svd)])
+        enc = {k: pipe.transform(v["text"]) for k, v in sp.items()}
+        joblib.dump(pipe, P["processed"] / "text_pipeline.joblib")
     for k, v in enc.items():
         np.save(P["processed"] / f"emb_{k}.npy", v.astype("float32"))
     write_stats(p, "embed", {"method": e["method"], "shape_train": list(enc["train"].shape)})

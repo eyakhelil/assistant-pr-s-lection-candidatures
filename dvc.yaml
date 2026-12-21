@@ -70,6 +70,7 @@ stages:
       - data/processed/emb_train.npy
       - data/processed/emb_val.npy
       - data/processed/emb_test.npy
+      - data/processed/text_pipeline.joblib
       - reports/stats_embed.json: {cache: false}
   baselines:
     cmd: python -m src.evaluation.baselines

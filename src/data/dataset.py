@@ -90,11 +90,10 @@ class MultimodalDataset(Dataset):
             self.mean, self.std = _compute_stats(train_struct)
         self.stats = (self.mean, self.std)
 
-        # Masques par modalité : texte toujours présent si fini ; structuré masqué si has_test == 0 ou NaN.
+        # Masques par modalité : dépendent uniquement de la finitude des vecteurs d'entrée
+        # (si test_score manque, test_filled est imputé et has_test=0 reste une feature).
         self.mask_text = np.isfinite(self.emb).all(axis=1).astype(np.float32)
-        has_test = self.raw_struct[:, 3] == 1.0
-        finite_struct = np.isfinite(self.raw_struct).all(axis=1)
-        self.mask_struct = (has_test & finite_struct).astype(np.float32)
+        self.mask_struct = np.isfinite(self.raw_struct).all(axis=1).astype(np.float32)
 
     def __len__(self):
         return len(self.y)
@@ -151,7 +150,9 @@ class MultimodalDataset(Dataset):
         m_struct = float(self.mask_struct[idx])
 
         if self.train and self.transforms is None:
-            raw_s = self._augment_raw_struct(raw_s, has_test=(m_struct == 1.0))
+            if m_struct == 1.0:
+                # Le bruit sur test_score ne s'applique que si le test est réellement présent (has_test == 1).
+                raw_s = self._augment_raw_struct(raw_s, has_test=(raw_s[3] == 1.0))
             if m_text == 1.0:
                 text = self._augment_text_emb(text)
 
