@@ -1,5 +1,6 @@
 """Lance les 5 configurations (2 unimodales + 3 fusions) puis l'évaluation finale."""
 import argparse
+from pathlib import Path
 
 from src import evaluate, train
 
@@ -16,6 +17,11 @@ def parse_args(argv=None):
     """Analyse les arguments CLI de run_all."""
     parser = argparse.ArgumentParser(description="Exécution complète train + evaluate (projet6)")
     parser.add_argument("--model-config", default="configs/model.yaml", help="Chemin vers model.yaml")
+    parser.add_argument(
+        "--best-dir",
+        default=None,
+        help="Dossier optionnel des configs optimisées (ex: configs/best)",
+    )
     parser.add_argument("--smoke", action="store_true", help="Mode fumée (1 époque, 1 graine)")
     parser.add_argument(
         "--train-only",
@@ -30,9 +36,14 @@ def main(argv=None):
     args = parse_args(argv)
     names = []
     for run_name, modalities, fusion in EXPERIMENTS:
+        cfg_path = args.model_config
+        if args.best_dir:
+            candidate = Path(args.best_dir) / f"{run_name}.yaml"
+            if candidate.exists():
+                cfg_path = str(candidate)
         cli_args = [
             "--model-config",
-            args.model_config,
+            cfg_path,
             "--run-name",
             run_name,
             "--modalities",

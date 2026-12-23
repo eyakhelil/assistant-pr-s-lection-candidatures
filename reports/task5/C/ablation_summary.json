@@ -24,7 +24,8 @@
         0.9805,
         0.9827,
         0.9805
-      ]
+      ],
+      "wilcoxon_p_holm": null
     },
     "no_text": {
       "label": "sans texte",
@@ -43,7 +44,8 @@
         0.9839,
         0.9856,
         0.9846
-      ]
+      ],
+      "wilcoxon_p_holm": 0.05859375
     },
     "no_struct": {
       "label": "sans structuré",
@@ -62,7 +64,8 @@
         0.8787,
         0.8855,
         0.8808
-      ]
+      ],
+      "wilcoxon_p_holm": 0.015625
     },
     "fusion_concat": {
       "label": "fusion -> concat",
@@ -81,7 +84,8 @@
         0.9843,
         0.9826,
         0.9833
-      ]
+      ],
+      "wilcoxon_p_holm": 1.0
     },
     "fusion_gmu": {
       "label": "fusion -> GMU",
@@ -100,7 +104,8 @@
         0.9818,
         0.9806,
         0.9811
-      ]
+      ],
+      "wilcoxon_p_holm": 1.0
     },
     "modality_dropout_0": {
       "label": "modality_dropout=0",
@@ -119,7 +124,8 @@
         0.9848,
         0.9824,
         0.9816
-      ]
+      ],
+      "wilcoxon_p_holm": 0.09765625
     },
     "aux_loss_weight_0": {
       "label": "aux_loss_weight=0",
@@ -138,7 +144,8 @@
         0.9803,
         0.9826,
         0.9807
-      ]
+      ],
+      "wilcoxon_p_holm": 1.0
     },
     "no_augment": {
       "label": "sans augmentation",
@@ -157,7 +164,8 @@
         0.9811,
         0.9825,
         0.981
-      ]
+      ],
+      "wilcoxon_p_holm": 1.0
     },
     "no_skill_match": {
       "label": "sans skill_match",
@@ -176,7 +184,8 @@
         0.9247,
         0.9297,
         0.9323
-      ]
+      ],
+      "wilcoxon_p_holm": 0.015625
     }
   }
 }

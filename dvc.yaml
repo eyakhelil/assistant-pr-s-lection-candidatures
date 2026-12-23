@@ -78,9 +78,10 @@ stages:
     outs:
       - reports/stats_baselines.json: {cache: false}
   train:
-    cmd: python -m src.run_all --train-only
+    cmd: python -m src.run_all --train-only --best-dir configs/best
     deps:
       - data/processed
+      - configs/best
       - src/models
       - src/data
       - src/train.py

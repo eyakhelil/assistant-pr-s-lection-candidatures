@@ -1,0 +1,8 @@
+{
+  "n_pairs": 50625,
+  "auc_original": 0.9819,
+  "auc_emap": 0.9825,
+  "auc_delta": 0.0006,
+  "interaction_var_ratio": 0.0005,
+  "mean_abs_logit_diff": 0.0862
+}

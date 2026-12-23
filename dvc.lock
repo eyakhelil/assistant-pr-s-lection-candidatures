@@ -391,8 +391,13 @@ stages:
       md5: e58dffd0f996e5031239cd0a565e8184
       size: 147
   train:
-    cmd: python -m src.run_all --train-only
+    cmd: python -m src.run_all --train-only --best-dir configs/best
     deps:
+    - path: configs/best
+      hash: md5
+      md5: 287ada91ab226a4c87ca3004224d995d.dir
+      size: 2779
+      nfiles: 6
     - path: data/processed
       hash: md5
       md5: 2d5aac2d2cc05d66bc588e132be2baf7.dir
@@ -400,8 +405,8 @@ stages:
       nfiles: 8
     - path: src/data
       hash: md5
-      md5: 3ea81af574df2689ac70450d600d9346.dir
-      size: 20121
+      md5: 112673ca359e090d7e49dfd32b73cab1.dir
+      size: 21418
       nfiles: 4
     - path: src/models
       hash: md5
@@ -410,16 +415,16 @@ stages:
       nfiles: 22
     - path: src/run_all.py
       hash: md5
-      md5: c9e0a2af6c308b8f34bc40a4853681cc
-      size: 1688
+      md5: fd54676eb66ee588e155d75cba45c272
+      size: 2061
     - path: src/tracking.py
       hash: md5
       md5: 56eb28a76e24f0d107e7a575d21cfae5
       size: 3400
     - path: src/train.py
       hash: md5
-      md5: 2f47ea989c40d0365bb3938e49f641f5
-      size: 13236
+      md5: 12aa85daf7cae5158f766dac875b8768
+      size: 13830
     params:
       configs/model.yaml:
         aux_loss_weight: 0.3
@@ -456,8 +461,8 @@ stages:
     outs:
     - path: models/
       hash: md5
-      md5: a6174b382d369339afe44474f945b898.dir
-      size: 9706880
+      md5: 793bc68e403961c864fa1a2c8e1cc831.dir
+      size: 8878080
       nfiles: 50
   evaluate:
     cmd: python -m src.evaluate --models 
@@ -470,13 +475,13 @@ stages:
       nfiles: 8
     - path: models/
       hash: md5
-      md5: a6174b382d369339afe44474f945b898.dir
-      size: 9706880
+      md5: 793bc68e403961c864fa1a2c8e1cc831.dir
+      size: 8878080
       nfiles: 50
     - path: src/data
       hash: md5
-      md5: 3ea81af574df2689ac70450d600d9346.dir
-      size: 20121
+      md5: 112673ca359e090d7e49dfd32b73cab1.dir
+      size: 21418
       nfiles: 4
     - path: src/evaluate.py
       hash: md5
@@ -515,13 +520,13 @@ stages:
       nfiles: 8
     - path: models/
       hash: md5
-      md5: a6174b382d369339afe44474f945b898.dir
-      size: 9706880
+      md5: 793bc68e403961c864fa1a2c8e1cc831.dir
+      size: 8878080
       nfiles: 50
     - path: src/data
       hash: md5
-      md5: 3ea81af574df2689ac70450d600d9346.dir
-      size: 20121
+      md5: 112673ca359e090d7e49dfd32b73cab1.dir
+      size: 21418
       nfiles: 4
     - path: src/evaluate.py
       hash: md5
@@ -529,8 +534,8 @@ stages:
       size: 10524
     - path: src/evaluation/rigorous.py
       hash: md5
-      md5: 6e823ea2e2245d22843a20864d187a2b
-      size: 31158
+      md5: 8a5bfb645d4b38e189f91e1bb52a13d0
+      size: 31979
     - path: src/models
       hash: md5
       md5: c3ff0c4b3b95e415be326e312053d46e.dir
@@ -561,11 +566,265 @@ stages:
     outs:
     - path: reports/preds
       hash: md5
-      md5: 576ee2a83baab897cd3e5473c2a1471c.dir
+      md5: fdc6762666c12c9147bea1c7c5fd863d.dir
       size: 53456
       nfiles: 52
     - path: reports/task5/A
       hash: md5
-      md5: f439ab50dc8cb756bd7c5651ee39a62b.dir
-      size: 289818
+      md5: 586fcecc0c352e97269abf72c2a68a4a.dir
+      size: 295238
       nfiles: 10
+  ablation:
+    cmd: python -m src.ablation
+    deps:
+    - path: configs/best
+      hash: md5
+      md5: 287ada91ab226a4c87ca3004224d995d.dir
+      size: 2779
+      nfiles: 6
+    - path: data/processed
+      hash: md5
+      md5: 2d5aac2d2cc05d66bc588e132be2baf7.dir
+      size: 1712268
+      nfiles: 8
+    - path: models/
+      hash: md5
+      md5: 793bc68e403961c864fa1a2c8e1cc831.dir
+      size: 8878080
+      nfiles: 50
+    - path: src/ablation.py
+      hash: md5
+      md5: 33201e1e92b079ce2e41b650923cc4e1
+      size: 11687
+    - path: src/data
+      hash: md5
+      md5: 112673ca359e090d7e49dfd32b73cab1.dir
+      size: 21418
+      nfiles: 4
+    - path: src/evaluate.py
+      hash: md5
+      md5: d0938065f99703828b1efe4cb18420bd
+      size: 10524
+    - path: src/evaluation/rigorous.py
+      hash: md5
+      md5: 8a5bfb645d4b38e189f91e1bb52a13d0
+      size: 31979
+    - path: src/models
+      hash: md5
+      md5: c3ff0c4b3b95e415be326e312053d46e.dir
+      size: 30905
+      nfiles: 22
+    - path: src/tracking.py
+      hash: md5
+      md5: 56eb28a76e24f0d107e7a575d21cfae5
+      size: 3400
+    - path: src/train.py
+      hash: md5
+      md5: 12aa85daf7cae5158f766dac875b8768
+      size: 13830
+    params:
+      configs/params.yaml:
+        quality:
+          max_missing_rate: 0.2
+          max_duplicate_rate: 0.0
+          years_tolerance: 1
+        seed: 42
+        structured:
+          max_experience: 50
+          degrees:
+          - none
+          - bachelor
+          - master
+          - phd
+    outs:
+    - path: reports/task5/C
+      hash: md5
+      md5: 3d84ee7a7030361295323586f761c7c3.dir
+      size: 5519
+      nfiles: 3
+  robustness:
+    cmd: python -m src.robustness
+    deps:
+    - path: configs/best
+      hash: md5
+      md5: 287ada91ab226a4c87ca3004224d995d.dir
+      size: 2779
+      nfiles: 6
+    - path: data/processed
+      hash: md5
+      md5: 2d5aac2d2cc05d66bc588e132be2baf7.dir
+      size: 1712268
+      nfiles: 8
+    - path: models/
+      hash: md5
+      md5: 793bc68e403961c864fa1a2c8e1cc831.dir
+      size: 8878080
+      nfiles: 50
+    - path: src/data
+      hash: md5
+      md5: 112673ca359e090d7e49dfd32b73cab1.dir
+      size: 21418
+      nfiles: 4
+    - path: src/evaluate.py
+      hash: md5
+      md5: d0938065f99703828b1efe4cb18420bd
+      size: 10524
+    - path: src/evaluation/rigorous.py
+      hash: md5
+      md5: 8a5bfb645d4b38e189f91e1bb52a13d0
+      size: 31979
+    - path: src/models
+      hash: md5
+      md5: c3ff0c4b3b95e415be326e312053d46e.dir
+      size: 30905
+      nfiles: 22
+    - path: src/robustness.py
+      hash: md5
+      md5: ba7da5cc7717fc3d8e9288d7ead10829
+      size: 24923
+    - path: src/tracking.py
+      hash: md5
+      md5: 56eb28a76e24f0d107e7a575d21cfae5
+      size: 3400
+    - path: src/train.py
+      hash: md5
+      md5: 12aa85daf7cae5158f766dac875b8768
+      size: 13830
+    params:
+      configs/params.yaml:
+        embed:
+          method: tfidf_svd
+          dim: 64
+          minilm_model: sentence-transformers/all-MiniLM-L6-v2
+        seed: 42
+        structured:
+          max_experience: 50
+          degrees:
+          - none
+          - bachelor
+          - master
+          - phd
+    outs:
+    - path: reports/task5/D
+      hash: md5
+      md5: 8f97c8dec61c627be5ddcfe05b551597.dir
+      size: 409475
+      nfiles: 13
+  explain:
+    cmd: python -m src.explain
+    deps:
+    - path: data/processed
+      hash: md5
+      md5: 2d5aac2d2cc05d66bc588e132be2baf7.dir
+      size: 1712268
+      nfiles: 8
+    - path: models/
+      hash: md5
+      md5: 793bc68e403961c864fa1a2c8e1cc831.dir
+      size: 8878080
+      nfiles: 50
+    - path: src/ablation.py
+      hash: md5
+      md5: 33201e1e92b079ce2e41b650923cc4e1
+      size: 11687
+    - path: src/data
+      hash: md5
+      md5: 112673ca359e090d7e49dfd32b73cab1.dir
+      size: 21418
+      nfiles: 4
+    - path: src/evaluate.py
+      hash: md5
+      md5: d0938065f99703828b1efe4cb18420bd
+      size: 10524
+    - path: src/explain.py
+      hash: md5
+      md5: bfde749806104f2f979896e6c7d51721
+      size: 36157
+    - path: src/models
+      hash: md5
+      md5: c3ff0c4b3b95e415be326e312053d46e.dir
+      size: 30905
+      nfiles: 22
+    - path: src/tracking.py
+      hash: md5
+      md5: 56eb28a76e24f0d107e7a575d21cfae5
+      size: 3400
+    params:
+      configs/params.yaml:
+        seed: 42
+        structured:
+          max_experience: 50
+          degrees:
+          - none
+          - bachelor
+          - master
+          - phd
+    outs:
+    - path: reports/task5/E
+      hash: md5
+      md5: 37b345b49bb65f5efc2e102e28918478.dir
+      size: 923756
+      nfiles: 30
+  select_model:
+    cmd: python -m src.select_model
+    deps:
+    - path: configs/best
+      hash: md5
+      md5: 287ada91ab226a4c87ca3004224d995d.dir
+      size: 2779
+      nfiles: 6
+    - path: data/processed
+      hash: md5
+      md5: 2d5aac2d2cc05d66bc588e132be2baf7.dir
+      size: 1712268
+      nfiles: 8
+    - path: models/
+      hash: md5
+      md5: 793bc68e403961c864fa1a2c8e1cc831.dir
+      size: 8878080
+      nfiles: 50
+    - path: src/data
+      hash: md5
+      md5: 112673ca359e090d7e49dfd32b73cab1.dir
+      size: 21418
+      nfiles: 4
+    - path: src/evaluate.py
+      hash: md5
+      md5: d0938065f99703828b1efe4cb18420bd
+      size: 10524
+    - path: src/evaluation/rigorous.py
+      hash: md5
+      md5: 8a5bfb645d4b38e189f91e1bb52a13d0
+      size: 31979
+    - path: src/models
+      hash: md5
+      md5: c3ff0c4b3b95e415be326e312053d46e.dir
+      size: 30905
+      nfiles: 22
+    - path: src/select_model.py
+      hash: md5
+      md5: b87eebbd68255a8e638472f5bb8a45a4
+      size: 16530
+    - path: src/tracking.py
+      hash: md5
+      md5: 56eb28a76e24f0d107e7a575d21cfae5
+      size: 3400
+    params:
+      configs/params.yaml:
+        mlflow:
+          experiment: preselection-candidatures
+          tracking_uri: mlruns
+        seed: 42
+        structured:
+          max_experience: 50
+          degrees:
+          - none
+          - bachelor
+          - master
+          - phd
+    outs:
+    - path: reports/task5/F
+      hash: md5
+      md5: e8cb3ccca3b89ba81ea160f93ae7e5c9.dir
+      size: 5420
+      nfiles: 3

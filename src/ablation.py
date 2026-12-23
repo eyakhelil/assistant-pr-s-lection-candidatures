@@ -12,7 +12,7 @@ import yaml
 
 from src.data.dataset import get_dataloaders
 from src.evaluate import _mean_std, _predict_test, _safe_auc
-from src.evaluation.rigorous import wilcoxon_auc_test
+from src.evaluation.rigorous import holm_correction, wilcoxon_auc_test
 from src.models import build_model
 from src.tracking import get_dvc_lock_hash, get_git_hash, mlflow_run
 from src.train import train_seed
@@ -212,6 +212,7 @@ def run_ablation_study(
                 "AUC moy ± é.-t.": f"{auc_m:.3f} ± {auc_s:.3f}",
                 "écart vs complet": delta_str,
                 "p-value Wilcoxon": p_str,
+                "p-value Holm": "-",
             })
             details[slug] = {
                 "label": label,
@@ -219,6 +220,7 @@ def run_ablation_study(
                 "auc_std": round(auc_s, 4),
                 "delta_vs_base": round(float(auc_m - base_mean), 4),
                 "wilcoxon_p": p_val,
+                "wilcoxon_p_holm": None,
                 "per_seed_auc": [round(float(x), 4) for x in aucs],
             }
 
@@ -242,6 +244,17 @@ def run_ablation_study(
                     })
                 )
 
+        # Correction de Holm sur toutes les comparaisons vs la configuration complète.
+        comp_slugs = [slug for slug in details if details[slug]["wilcoxon_p"] is not None]
+        raw_ps = [details[slug]["wilcoxon_p"] for slug in comp_slugs]
+        adj_ps = holm_correction(raw_ps)
+        for slug, adj_p in zip(comp_slugs, adj_ps):
+            details[slug]["wilcoxon_p_holm"] = adj_p
+        for row_idx, slug in enumerate(details.keys()):
+            hp = details[slug]["wilcoxon_p_holm"]
+            if hp is not None:
+                rows[row_idx]["p-value Holm"] = f"{hp:.5f}"
+
         df = pd.DataFrame(rows)
         csv_path = out_dir / "ablation_table.csv"
         md_path = out_dir / "ablation_table.md"
@@ -252,13 +265,13 @@ def run_ablation_study(
         md_lines = [
             f"# Étude d'ablation — Base : `{base_name}` (sélectionnée sur validation)",
             "",
-            "| configuration | AUC moy ± é.-t. | écart vs complet | p-value Wilcoxon |",
-            "|---|---|---|---|",
+            "| configuration | AUC moy ± é.-t. | écart vs complet | p-value Wilcoxon | p-value Holm |",
+            "|---|---|---|---|---|",
         ]
         for r in rows:
             md_lines.append(
                 f"| {r['configuration']} | {r['AUC moy ± é.-t.']} | "
-                f"{r['écart vs complet']} | {r['p-value Wilcoxon']} |"
+                f"{r['écart vs complet']} | {r['p-value Wilcoxon']} | {r['p-value Holm']} |"
             )
         md_lines.extend(["", f"> Note — {FROZEN_NOTE}.", ""])
         md_path.write_text("\n".join(md_lines), encoding="utf-8")

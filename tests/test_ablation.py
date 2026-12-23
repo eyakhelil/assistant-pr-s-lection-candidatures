@@ -88,6 +88,7 @@ def test_ablation_end_to_end_smoke(params, tmp_path, monkeypatch):
         "AUC moy ± é.-t.",
         "écart vs complet",
         "p-value Wilcoxon",
+        "p-value Holm",
     ]
     assert len(df) == 9
     md_text = (out_dir / "ablation_table.md").read_text(encoding="utf-8")

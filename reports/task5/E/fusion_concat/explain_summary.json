@@ -1,0 +1,25 @@
+{
+  "explained_model": "fusion_concat",
+  "best_fusion_val": "fusion_late",
+  "val_scores": {
+    "fusion_concat": 0.9715007215007215,
+    "fusion_late": 0.9715969215969216,
+    "fusion_gmu": 0.9699855699855698
+  },
+  "n_seeds": 10,
+  "n_test": 225,
+  "emap": {
+    "n_pairs": 50625,
+    "auc_original": 0.9819,
+    "auc_emap": 0.9825,
+    "auc_delta": 0.0006,
+    "interaction_var_ratio": 0.0005,
+    "mean_abs_logit_diff": 0.0862
+  },
+  "sanity_check": {
+    "spearman_ig_global": 0.4645,
+    "spearman_ig_abs": 0.3362,
+    "spearman_shapley_text": 0.0396,
+    "spearman_shapley_struct": 0.2729
+  }
+}

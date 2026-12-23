@@ -43,6 +43,11 @@ def parse_args(argv=None):
     """Analyse les arguments CLI du script d'explicabilité."""
     parser = argparse.ArgumentParser(description="Explicabilité multimodale (projet6)")
     parser.add_argument("--models-dir", default=None, help="Répertoire racine des modèles")
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="Nom explicite du modèle à expliquer (sinon meilleure fusion sur validation)",
+    )
     parser.add_argument("--out-dir", default=None, help="Répertoire de sortie (défaut: reports/task5/E)")
     parser.add_argument("--seed", type=int, default=42, help="Graine fixe pour permutations/sanity check")
     parser.add_argument("--ig-steps", type=int, default=40, help="Nombre d'étapes Integrated Gradients")
@@ -650,6 +655,7 @@ def _build_gallery(items, test_df, x_struct_raw, ig_attrs, probs, pipe, device, 
 def run_explain(
     params,
     models_root,
+    model_name=None,
     out_dir=None,
     seed=42,
     ig_steps=40,
@@ -658,7 +664,7 @@ def run_explain(
     smoke=False,
     log=None,
 ):
-    """Exécute la suite complète d'explicabilité sur la meilleure fusion et écrit reports/task5/E/."""
+    """Exécute la suite complète d'explicabilité sur la meilleure fusion (ou --model)."""
     reports_root = paths(params)["reports"]
     out_dir = Path(out_dir) if out_dir else reports_root / "task5" / "E"
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -666,7 +672,8 @@ def run_explain(
 
     device = torch.device("cpu" if smoke or not torch.cuda.is_available() else "cuda")
     best_fusion, val_scores = select_best_fusion_from_val(models_root)
-    items = _load_ensemble(models_root, best_fusion, device)
+    target_model = model_name or best_fusion
+    items = _load_ensemble(models_root, target_model, device)
 
     train_df = pd.read_csv(processed_dir / "train.csv")
     test_df = pd.read_csv(processed_dir / "test.csv")
@@ -748,6 +755,7 @@ def run_explain(
     _build_gallery(items, test_df, x_struct_test, ig_attrs, probs_test, pipe, device, out_dir)
 
     summary = {
+        "explained_model": target_model,
         "best_fusion_val": best_fusion,
         "val_scores": val_scores,
         "n_seeds": len(items),
@@ -758,8 +766,9 @@ def run_explain(
     with open(out_dir / "explain_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2, ensure_ascii=False)
 
-    with mlflow_run(params, run_name="explain_eval"):
+    with mlflow_run(params, run_name=f"explain_{target_model}"):
         mlflow.log_params({
+            "explained_model": target_model,
             "best_fusion_val": best_fusion,
             "git_commit": get_git_hash(),
             "dvc_lock_hash": get_dvc_lock_hash(),
@@ -773,7 +782,7 @@ def run_explain(
             "sanity_spearman_shapley_text": sanity["spearman_shapley_text"],
             "sanity_spearman_shapley_struct": sanity["spearman_shapley_struct"],
         })
-        mlflow.log_artifacts(str(out_dir), artifact_path="task5_E")
+        mlflow.log_artifacts(str(out_dir), artifact_path=f"task5_E/{target_model}")
 
     if log is not None:
         log.info(json.dumps(summary, ensure_ascii=False))
@@ -789,6 +798,7 @@ def main(argv=None):
     return run_explain(
         params=params,
         models_root=models_root,
+        model_name=args.model,
         out_dir=args.out_dir,
         seed=args.seed,
         ig_steps=args.ig_steps,

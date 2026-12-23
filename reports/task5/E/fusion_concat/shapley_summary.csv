@@ -1,0 +1,8 @@
+﻿niveau,groupe,effectif,phi_text_mean,phi_struct_mean,abs_phi_text_mean,abs_phi_struct_mean
+global,tous,225,0.0082,0.0624,0.0697,0.3766
+classe,0,96,-0.0353,-0.3429,0.0739,0.3644
+classe,1,129,0.0406,0.3641,0.0667,0.3857
+category,accounting,41,0.0088,0.1106,0.0733,0.363
+category,data_science,60,-0.0004,0.007,0.0672,0.3787
+category,hr,71,0.0092,0.0416,0.0717,0.3872
+category,web_dev,53,0.016,0.1159,0.0672,0.3707

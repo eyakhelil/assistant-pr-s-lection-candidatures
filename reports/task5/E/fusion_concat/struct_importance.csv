@@ -1,0 +1,6 @@
+﻿variable,ig_abs_mean,perm_auc_drop_mean,perm_auc_drop_std
+years_experience,1.69413,0.07211,0.00969
+degree_idx,1.50494,0.04197,0.00567
+test_filled,1.388,0.05724,0.01229
+has_test,0.13228,-0.00029,0.0003
+skill_match,3.22732,0.2858,0.0189
