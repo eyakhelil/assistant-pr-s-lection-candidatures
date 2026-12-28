@@ -1,0 +1,42 @@
+services:
+  mlflow:
+    build: .
+    working_dir: /app
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "file:///app/mlruns", "--default-artifact-root", "file:///app/mlruns"]
+    volumes:
+      - ./mlruns:/app/mlruns
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+
+  api:
+    build: .
+    command: ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MODEL_NAME: projet6-task5-final-struct-only
+      MODEL_ALIAS: champion
+    volumes:
+      - ./mlruns:/app/mlruns
+    ports:
+      - "8000:8000"
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+  demo:
+    build: .
+    command: ["streamlit", "run", "src/api/demo.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./src/api/demo.py:/app/src/api/demo.py:ro
+      - ./reports:/app/reports:ro
+    depends_on:
+      - api

@@ -1,0 +1,15 @@
+# Les modèles comparés se choisissent ici, sans toucher au code d'entraînement.
+base:
+  d: 128                    # dimension commune des représentations
+  hidden: 64
+  dropout: 0.1
+  freeze_encoders: false    # le texte est déjà figé en amont (étape embed) ; ici ce sont des projections à apprendre
+  modality_dropout: 0.0
+  aux_loss_weight: 0.0
+models:
+  text_only:   {modalities: [text],             fusion: none,   tag: unimodal-texte}
+  struct_only: {modalities: [structured],       fusion: none,   tag: unimodal-structure}
+  concat:      {modalities: [text, structured], fusion: concat, tag: fusion-simple}
+  late:        {modalities: [text, structured], fusion: late,   tag: fusion-simple}
+  gmu:         {modalities: [text, structured], fusion: gmu,    tag: fusion-retenue, modality_dropout: 0.2, aux_loss_weight: 0.3}
+  gmu_noaux:   {modalities: [text, structured], fusion: gmu,    tag: fusion-retenue-sans-aux}

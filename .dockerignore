@@ -1,0 +1,14 @@
+.git
+.venv
+__pycache__
+*.pyc
+tests
+tmp
+mlruns
+data/raw
+data/interim
+reports/task5_a
+reports/task5_b
+reports/task5_c
+reports/task5_d
+reports/task5_e

@@ -1,0 +1,42 @@
+{
+  "selection_rule": "highest Optuna validation AUC (same 3-trial budget)",
+  "selected_model": "struct_only",
+  "validation_auc_leaderboard": {
+    "struct_only": 0.970285,
+    "gmu": 0.967532,
+    "gmu_noaux": 0.967853,
+    "concat": 0.965074,
+    "late": 0.960371,
+    "text_only": 0.91048
+  },
+  "validation_auc_selected": 0.970285,
+  "test_auc_phase_d_mean_3_seeds": 0.9844692075796727,
+  "test_used_for_selection": false,
+  "latency_device": "CPU, local machine, PyTorch eval, batch warmup 30",
+  "latency": {
+    "1": {
+      "p50_ms_per_batch": 1.5299500664696097,
+      "p95_ms_per_batch": 2.068740024697035,
+      "p50_ms_per_example": 1.5299500664696097,
+      "p95_ms_per_example": 2.068740024697035,
+      "repeats": 250
+    },
+    "32": {
+      "p50_ms_per_batch": 2.214499982073903,
+      "p95_ms_per_batch": 5.936240078881379,
+      "p50_ms_per_example": 0.06920312443980947,
+      "p95_ms_per_example": 0.1855075024650431,
+      "repeats": 250
+    }
+  },
+  "checkpoint_size_bytes": 40255,
+  "checkpoint_size_kib": 39.3115234375,
+  "robustness_auc": {
+    "clean": 0.9844692075796727,
+    "structured_missing_100pct": 0.5,
+    "structured_outliers_100pct": 0.4967431093884582,
+    "incoherent_pairs_100pct": 0.4784399224806201
+  },
+  "mlflow_run_id": "845887558534457ab919ee5edbffb530",
+  "mlflow_registered_model": "projet6-task5-final-struct-only"
+}

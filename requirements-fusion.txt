@@ -1,0 +1,4 @@
+# Tâche 4 : PyTorch (CPU suffit)
+torch>=2.2
+optuna>=3.6,<5
+# optionnel : sentence-transformers>=3.0 (seulement si embed.method = minilm)

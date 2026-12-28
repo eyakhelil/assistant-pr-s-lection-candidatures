@@ -1,0 +1,195 @@
+stages:
+  generate:
+    cmd: python -m src.ingestion.generate_synthetic
+    deps: [src/ingestion/generate_synthetic.py, src/utils.py]
+    params:
+      - configs/params.yaml: [seed, synthetic, paths]
+    outs:
+      - data/raw/synthetic/synthetic_resumes.csv
+      - reports/stats_generate.json: {cache: false}
+  ingest:
+    cmd: python -m src.ingestion.ingest_resumes
+    deps: [src/ingestion/ingest_resumes.py, data/raw/synthetic/synthetic_resumes.csv]
+    params:
+      - configs/params.yaml: [sources]
+    outs:
+      - data/interim/resumes_raw.csv
+      - reports/stats_ingest.json: {cache: false}
+  validate_raw:
+    cmd: python -m src.validation.validate_raw
+    deps: [src/validation, data/interim/resumes_raw.csv]
+    params:
+      - configs/params.yaml: [structured]
+    outs:
+      - reports/stats_validate_raw.json: {cache: false}
+  clean:
+    cmd: python -m src.preprocessing.clean_text
+    deps: [src/preprocessing/clean_text.py, data/interim/resumes_raw.csv, reports/stats_validate_raw.json]
+    params:
+      - configs/params.yaml: [text]
+    outs:
+      - data/interim/resumes_clean.csv
+      - reports/stats_clean.json: {cache: false}
+  build_structured:
+    cmd: python -m src.preprocessing.build_structured
+    deps: [src/preprocessing/build_structured.py, data/interim/resumes_clean.csv]
+    params:
+      - configs/params.yaml: [structured, target, synthetic.skills]
+    outs:
+      - data/interim/structured.csv
+      - reports/stats_build_structured.json: {cache: false}
+  align:
+    cmd: python -m src.alignment.align
+    deps: [src/alignment/align.py, data/interim/resumes_clean.csv, data/interim/structured.csv]
+    outs:
+      - data/interim/aligned.csv
+      - reports/stats_align.json: {cache: false}
+  split:
+    cmd: python -m src.preprocessing.split
+    deps: [src/preprocessing/split.py, data/interim/aligned.csv]
+    params:
+      - configs/params.yaml: [split, seed]
+    outs:
+      - data/processed/train.csv
+      - data/processed/val.csv
+      - data/processed/test.csv
+      - reports/stats_split.json: {cache: false}
+  validate_final:
+    cmd: python -m src.validation.validate_final
+    deps: [src/validation, data/processed/train.csv, data/processed/val.csv, data/processed/test.csv]
+    params:
+      - configs/params.yaml: [quality, text, structured]
+    outs:
+      - reports/stats_validate_final.json: {cache: false}
+  embed:
+    cmd: python -m src.fusion.embed
+    deps: [src/fusion/embed.py, reports/stats_validate_final.json, data/processed/train.csv]
+    params:
+      - configs/params.yaml: [embed]
+    outs:
+      - data/processed/emb_train.npy
+      - data/processed/emb_val.npy
+      - data/processed/emb_test.npy
+      - reports/stats_embed.json: {cache: false}
+  baselines:
+    cmd: python -m src.evaluation.baselines
+    deps: [src/evaluation/baselines.py, data/processed/emb_train.npy, data/processed/emb_test.npy]
+    outs:
+      - reports/stats_baselines.json: {cache: false}
+  eval_stats:
+    cmd: python -m src.eval_stats
+    deps:
+      - src/eval_stats.py
+      - src/engine.py
+      - src/data/dataset.py
+      - src/models
+      - data/processed/test.csv
+      - data/processed/emb_test.npy
+      - models
+      - configs/model.yaml
+    params:
+      - configs/params.yaml: [train, structured, paths]
+    outs:
+      - reports/task5_a
+  optimize:
+    cmd: python -m src.optimize
+    deps:
+      - src/optimize.py
+      - src/train.py
+      - src/engine.py
+      - src/data/dataset.py
+      - src/models
+      - data/processed/train.csv
+      - data/processed/val.csv
+      - data/processed/emb_train.npy
+      - data/processed/emb_val.npy
+      - configs/model.yaml
+    params:
+      - configs/params.yaml: [train, search, structured, paths, mlflow]
+    outs:
+      - reports/task5_b
+  ablation:
+    cmd: python -m src.ablation
+    deps:
+      - src/ablation.py
+      - src/train.py
+      - src/engine.py
+      - src/models
+      - src/models/fusion/gmu.py
+      - data/processed/train.csv
+      - data/processed/val.csv
+      - data/processed/emb_train.npy
+      - data/processed/emb_val.npy
+      - reports/task5_b/gmu.json
+      - configs/model.yaml
+    params:
+      - configs/params.yaml: [train, structured, mlflow]
+    outs:
+      - reports/task5_c
+  robustness:
+    cmd: python -m src.robustness
+    deps:
+      - src/robustness.py
+      - src/train.py
+      - src/engine.py
+      - src/data/dataset.py
+      - src/models
+      - data/processed/train.csv
+      - data/processed/val.csv
+      - data/processed/test.csv
+      - data/processed/emb_train.npy
+      - data/processed/emb_val.npy
+      - data/processed/emb_test.npy
+      - reports/task5_b
+      - configs/model.yaml
+    params:
+      - configs/params.yaml: [train, structured, embed, mlflow, paths]
+    outs:
+      - models/task5_d
+      - reports/task5_d
+  explain:
+    cmd: python -m src.explain
+    deps:
+      - src/explain.py
+      - src/engine.py
+      - src/data/dataset.py
+      - src/models
+      - data/processed/test.csv
+      - data/processed/emb_test.npy
+      - models/task5_d/robust_gmu_seed0.pt
+      - configs/model.yaml
+    params:
+      - configs/params.yaml: [train, structured, paths]
+    outs:
+      - reports/task5_e
+  finalize:
+    cmd: python -m src.finalize
+    deps:
+      - src/finalize.py
+      - src/engine.py
+      - src/data/dataset.py
+      - src/models
+      - data/processed/test.csv
+      - data/processed/emb_test.npy
+      - models/task5_d/robust_struct_only_seed0.pt
+      - reports/task5_d/metrics.json
+      - reports/task5_b
+      - configs/model.yaml
+    params:
+      - configs/params.yaml: [train, structured, paths, mlflow]
+    outs:
+      - reports/task5_f
+  task5_report:
+    cmd: python scripts/build_task5_report.py
+    deps:
+      - scripts/build_task5_report.py
+      - requirements-docs.txt
+      - reports/task5_a
+      - reports/task5_b
+      - reports/task5_c
+      - reports/task5_d
+      - reports/task5_e
+      - reports/task5_f
+    outs:
+      - reports/generated/task5_report.pdf
+  # train_fusion: (Tâche suivante) python -m src.fusion.train  -> src/fusion/gmu.py
