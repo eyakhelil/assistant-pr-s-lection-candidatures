@@ -1,4 +1,4 @@
-"""API d'inférence du prototype Tâche 6 (GMU multimodale + prétraitement MLflow)."""
+"""API d'inférence du prototype Tâche 6 (GMU multimodale, monitoring dérive & Prometheus)."""
 from collections import deque
 from contextlib import asynccontextmanager
 import os
@@ -9,6 +9,7 @@ from typing import Literal
 import joblib
 import mlflow
 import mlflow.pytorch
+import numpy as np
 import pandas as pd
 import torch
 import yaml
@@ -21,6 +22,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from src.preprocessing.inference_prep import encode_inference_inputs
 from src.utils import load_params
+
+LATENCY_BUCKETS = (0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0)
 
 
 def settings():
@@ -38,6 +41,28 @@ def _resolve_mlflow_path(uri: str) -> str:
         if container_path.exists():
             return str(container_path)
     return uri
+
+
+def _rbf_mmd2(x: np.ndarray, y: np.ndarray) -> float:
+    """Unbiased RBF-kernel MMD^2 between standardized embedding batches x and y."""
+    if len(x) < 2 or len(y) < 2:
+        return 0.0
+    gamma = 1.0 / max(1, x.shape[1])
+    xx = np.exp(-gamma * np.sum((x[:, None, :] - x[None, :, :]) ** 2, axis=-1))
+    yy = np.exp(-gamma * np.sum((y[:, None, :] - y[None, :, :]) ** 2, axis=-1))
+    xy = np.exp(-gamma * np.sum((x[:, None, :] - y[None, :, :]) ** 2, axis=-1))
+    n, m = len(x), len(y)
+    sum_xx = (xx.sum() - np.trace(xx)) / (n * (n - 1))
+    sum_yy = (yy.sum() - np.trace(yy)) / (m * (m - 1))
+    return float(max(0.0, sum_xx + sum_yy - 2.0 * xy.mean()))
+
+
+def _process_rss_bytes() -> int:
+    statm = Path("/proc/self/statm")
+    if statm.exists():
+        pages = int(statm.read_text(encoding="utf-8").split()[1])
+        return pages * os.sysconf("SC_PAGE_SIZE")
+    return 0
 
 
 class StructuredInput(BaseModel):
@@ -117,11 +142,14 @@ class InferenceService:
         self.scaler = bundle["scaler"]
         self.train_positive_rate = float(bundle["train_positive_rate"])
         self.train_missing_test_rate = float(bundle["train_missing_test_rate"])
+        self.train_emb_sample = bundle.get("train_emb_sample")
 
         self.request_count = 0
         self.error_count = 0
         self.latency_sum_seconds = 0.0
+        self.latency_buckets = {b: 0 for b in LATENCY_BUCKETS}
         self.monitor_rows = deque(maxlen=int(self.serving["monitor_window"]))
+        self.monitor_embs = deque(maxlen=int(self.serving["monitor_window"]))
 
     def predict(self, payload: PredictRequest):
         started = time.perf_counter()
@@ -139,6 +167,8 @@ class InferenceService:
             output = self.model(inputs, mask)
             probability = float(torch.sigmoid(output["logit"]).item())
 
+        if text_present:
+            self.monitor_embs.append(inputs["text"].squeeze(0).numpy())
         self.monitor_rows.append({
             "years_experience": float(payload.structured.years_experience) if struct_present else None,
             "degree_idx": (float(self.p["structured"]["degrees"].index(payload.structured.degree_level))
@@ -151,9 +181,13 @@ class InferenceService:
             "text_present": int(text_present),
             "structured_present": int(struct_present),
         })
-        latency_ms = (time.perf_counter() - started) * 1000
+        latency_sec = time.perf_counter() - started
+        latency_ms = latency_sec * 1000
         self.request_count += 1
-        self.latency_sum_seconds += latency_ms / 1000
+        self.latency_sum_seconds += latency_sec
+        for b in LATENCY_BUCKETS:
+            if latency_sec <= b:
+                self.latency_buckets[b] += 1
 
         modalities_used = [m for m, ok in (("text", text_present), ("structured", struct_present)) if ok]
         missing_modalities = [m for m, ok in (("text", text_present), ("structured", struct_present)) if not ok]
@@ -174,7 +208,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Projet 6 — API multimodale", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="Projet 6 — API multimodale", version="0.3.0", lifespan=lifespan)
 
 
 @app.exception_handler(RequestValidationError)
@@ -231,22 +265,32 @@ def predict(payload: PredictRequest, request: Request):
 def metrics(request: Request):
     service = get_service(request)
     average = service.latency_sum_seconds / service.request_count if service.request_count else 0.0
-    body = (
-        "# TYPE inference_requests_total counter\n"
-        f"inference_requests_total {service.request_count}\n"
-        "# TYPE inference_errors_total counter\n"
-        f"inference_errors_total {service.error_count}\n"
-        "# TYPE inference_latency_seconds_sum counter\n"
-        f"inference_latency_seconds_sum {service.latency_sum_seconds:.9f}\n"
-        "# TYPE inference_latency_seconds_average gauge\n"
-        f"inference_latency_seconds_average {average:.9f}\n"
-    )
-    return PlainTextResponse(body, media_type="text/plain; version=0.0.4")
+    lines = [
+        "# TYPE inference_requests_total counter",
+        f"inference_requests_total {service.request_count}",
+        "# TYPE inference_errors_total counter",
+        f"inference_errors_total {service.error_count}",
+        "# TYPE inference_latency_seconds histogram",
+    ]
+    for b in LATENCY_BUCKETS:
+        lines.append(f'inference_latency_seconds_bucket{{le="{b}"}} {service.latency_buckets[b]}')
+    lines.extend([
+        f'inference_latency_seconds_bucket{{le="+Inf"}} {service.request_count}',
+        f"inference_latency_seconds_sum {service.latency_sum_seconds:.9f}",
+        f"inference_latency_seconds_count {service.request_count}",
+        "# TYPE inference_latency_seconds_average gauge",
+        f"inference_latency_seconds_average {average:.9f}",
+        "# TYPE process_cpu_seconds_total counter",
+        f"process_cpu_seconds_total {time.process_time():.6f}",
+        "# TYPE process_resident_memory_bytes gauge",
+        f"process_resident_memory_bytes {_process_rss_bytes()}",
+    ])
+    return PlainTextResponse("\n".join(lines) + "\n", media_type="text/plain; version=0.0.4")
 
 
 @app.get("/monitoring")
 def monitoring(request: Request):
-    """Aggregated drift snapshot. Only numerical summaries are returned; no input text is stored."""
+    """Aggregated drift snapshot (structured, text embeddings, predictions, missingness)."""
     service = get_service(request)
     rows = list(service.monitor_rows)
     n = len(rows)
@@ -261,6 +305,9 @@ def monitoring(request: Request):
     batch = pd.DataFrame(rows)
     alerts, drift = [], {}
     min_n = int(service.serving["monitor_min_samples"])
+    text_drift = {"mean_shift_l2": None, "mmd_rbf": None, "alert": False}
+    missing_text_rate = float(1 - batch["text_present"].mean())
+    missing_struct_rate = float(1 - batch["structured_present"].mean())
     if n >= min_n:
         for col in ("years_experience", "degree_idx", "test_score", "skill_match"):
             vals = batch[col].dropna()
@@ -273,17 +320,39 @@ def monitoring(request: Request):
             }
             if drift[col]["alert"]:
                 alerts.append(f"mean_shift:{col}")
+
         has_test_vals = batch["has_test"].dropna()
         missing_rate = float(1 - has_test_vals.mean()) if len(has_test_vals) else 0.0
         missing_alert = (abs(missing_rate - service.train_missing_test_rate)
                          >= service.serving["missing_rate_delta_threshold"])
         if missing_alert:
             alerts.append("missing_test_rate")
+
+        mod_thresh = float(service.serving.get("missing_modality_threshold", 0.30))
+        if missing_text_rate >= mod_thresh:
+            alerts.append("missing_text_modality_rate")
+        if missing_struct_rate >= mod_thresh:
+            alerts.append("missing_structured_modality_rate")
+
         positive_rate = float(batch["prediction_positive"].mean())
         pred_alert = (abs(positive_rate - service.train_positive_rate)
                       >= service.serving["positive_rate_delta_threshold"])
         if pred_alert:
             alerts.append("predicted_positive_rate")
+
+        embs = list(service.monitor_embs)
+        if len(embs) >= 5:
+            emb_arr = np.asarray(embs, dtype=np.float32)
+            mean_shift_l2 = float(np.linalg.norm(emb_arr.mean(axis=0)))
+            mmd = (_rbf_mmd2(emb_arr, service.train_emb_sample)
+                   if service.train_emb_sample is not None else 0.0)
+            t_alert = (
+                mean_shift_l2 >= float(service.serving.get("text_shift_threshold", 1.5))
+                or mmd >= float(service.serving.get("text_mmd_threshold", 0.04))
+            )
+            text_drift = {"mean_shift_l2": mean_shift_l2, "mmd_rbf": mmd, "alert": t_alert}
+            if t_alert:
+                alerts.append("text_embedding_drift")
     else:
         missing_rate, positive_rate, missing_alert, pred_alert = None, None, False, False
     return {
@@ -292,8 +361,11 @@ def monitoring(request: Request):
         "minimum_samples": min_n,
         "alerts": alerts,
         "structured_mean_shift": drift,
+        "text_drift": text_drift,
         "missing_test_rate": missing_rate,
         "missing_test_alert": missing_alert,
+        "missing_text_rate": missing_text_rate,
+        "missing_structured_rate": missing_struct_rate,
         "predicted_positive_rate": positive_rate,
         "train_positive_rate_reference": service.train_positive_rate,
         "positive_rate_alert": pred_alert,

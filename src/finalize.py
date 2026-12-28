@@ -143,11 +143,16 @@ def main():
     train_df = pd.read_csv(paths(p)["processed"] / "train.csv")
     text_pipeline = fit_text_pipeline(p, train_df["text"].astype(str).tolist())
     scaler = fit_scaler(p)
+    emb_train = np.load(paths(p)["processed"] / "emb_train.npy")
+    emb_norm = ((emb_train - scaler["emb_mean"]) / scaler["emb_std"]).astype(np.float32)
+    rng_ref = np.random.default_rng(p["seed"])
+    ref_idx = rng_ref.choice(len(emb_norm), size=min(200, len(emb_norm)), replace=False)
     preprocess_bundle = {
         "text_pipeline": text_pipeline,
         "scaler": scaler,
         "train_positive_rate": float(train_df["label"].mean()),
         "train_missing_test_rate": float(1.0 - train_df["has_test"].mean()),
+        "train_emb_sample": emb_norm[ref_idx],
     }
 
     mlflow.set_tracking_uri(p["mlflow"]["tracking_uri"])

@@ -2,20 +2,20 @@ services:
   mlflow:
     build: .
     working_dir: /app
-    command: [ "mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "file:///app/mlruns", "--default-artifact-root", "file:///app/mlruns" ]
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "file:///app/mlruns", "--default-artifact-root", "file:///app/mlruns"]
     volumes:
       - ./mlruns:/app/mlruns
     ports:
       - "5000:5000"
     healthcheck:
-      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')" ]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
       interval: 10s
       timeout: 3s
       retries: 12
 
   api:
     build: .
-    command: [ "uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000" ]
+    command: ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
     environment:
       MLFLOW_TRACKING_URI: http://mlflow:5000
       MODEL_NAME: projet6-task5-final-gmu
@@ -30,7 +30,7 @@ services:
 
   demo:
     build: .
-    command: [ "streamlit", "run", "src/api/demo.py", "--server.address=0.0.0.0", "--server.port=8501" ]
+    command: ["streamlit", "run", "src/api/demo.py", "--server.address=0.0.0.0", "--server.port=8501"]
     environment:
       API_URL: http://api:8000
     ports:
@@ -40,3 +40,25 @@ services:
       - ./reports:/app/reports:ro
     depends_on:
       - api
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - api
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus

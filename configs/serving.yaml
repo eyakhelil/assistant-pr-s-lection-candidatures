@@ -9,4 +9,7 @@ monitor_window: 200
 monitor_min_samples: 20
 mean_shift_threshold_std: 0.5
 missing_rate_delta_threshold: 0.15
+missing_modality_threshold: 0.30
 positive_rate_delta_threshold: 0.15
+text_shift_threshold: 1.5
+text_mmd_threshold: 0.04

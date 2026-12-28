@@ -55,8 +55,10 @@ def test_health_model_info_and_modalities():
         before = client.get("/monitoring").json()
         assert before["samples"] == 3
         assert "Texte brut non stocké" in before["privacy"]
-        assert client.get("/metrics").status_code == 200
-
+        metrics_resp = client.get("/metrics")
+        assert metrics_resp.status_code == 200
+        assert "inference_latency_seconds_bucket" in metrics_resp.text
+        assert "process_cpu_seconds_total" in metrics_resp.text
         for _ in range(20):
             shifted = client.post("/predict", json={"structured": {
                 "years_experience": 45, "degree_level": "phd",
@@ -66,6 +68,9 @@ def test_health_model_info_and_modalities():
         drift = client.get("/monitoring").json()
         assert drift["status"] == "alert"
         assert "mean_shift:years_experience" in drift["alerts"]
+        assert "text_drift" in drift
+        assert "missing_text_rate" in drift
+        assert "missing_structured_rate" in drift
 
 
 def test_invalid_inputs_rejected_and_counted_in_metrics():
