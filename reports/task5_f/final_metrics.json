@@ -1,0 +1,51 @@
+{
+  "selection_rule": "GMU retained if validation AUC within 0.005 of best and higher validation AUC under missing structured data",
+  "selected_model": "gmu",
+  "best_val_model": "concat",
+  "validation_auc_leaderboard": {
+    "text_only": 0.9226824935400517,
+    "struct_only": 0.9760174418604651,
+    "concat": 0.9774709302325582,
+    "late": 0.9761789405684754,
+    "gmu": 0.976703811369509,
+    "gmu_noaux": 0.9762596899224807
+  },
+  "validation_auc_selected": 0.976703811369509,
+  "validation_auc_gap_to_best": 0.0007671188630491432,
+  "validation_missing_structured_auc": {
+    "gmu": 0.9064114987080103,
+    "concat": 0.8775032299741602
+  },
+  "test_auc_phase_d_mean": 0.9822519793825389,
+  "n_seeds": 6,
+  "test_used_for_selection": false,
+  "latency_device": "CPU, local machine, PyTorch eval, batch warmup 30",
+  "latency": {
+    "1": {
+      "p50_ms_per_batch": 0.3438500061747618,
+      "p95_ms_per_batch": 0.5164849979337303,
+      "p50_ms_per_example": 0.3438500061747618,
+      "p95_ms_per_example": 0.5164849979337303,
+      "repeats": 250
+    },
+    "32": {
+      "p50_ms_per_batch": 0.4228000034345314,
+      "p95_ms_per_batch": 0.7732599980954545,
+      "p50_ms_per_example": 0.013212500107329106,
+      "p95_ms_per_example": 0.024164374940482954,
+      "repeats": 250
+    }
+  },
+  "checkpoint_size_bytes": 127325,
+  "checkpoint_size_kib": 124.3408203125,
+  "robustness_auc": {
+    "clean": 0.9822519793825389,
+    "structured_missing_100pct": 0.8880918220946916,
+    "structured_outliers_100pct": 0.6405826558265582,
+    "incoherent_pairs_100pct": 0.5678968064190446
+  },
+  "mlflow_run_id": "6dff381599904df18ce6bdaccd893fc5",
+  "mlflow_registered_model": "projet6-task5-final-gmu",
+  "mlflow_model_version": "2",
+  "mlflow_alias": "champion"
+}

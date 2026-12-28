@@ -1,0 +1,249 @@
+{
+  "protocol": {
+    "model": "gmu",
+    "seed": 0,
+    "test_rows": 225,
+    "test_used_for_selection": false,
+    "text_representation": "64-dimensional TF-IDF/SVD embedding; IG is component-level, not token-level",
+    "structured_shap": "exact Shapley over five standardized features, zero/train-mean baseline",
+    "emap_sample_size": 60
+  },
+  "test_auc_seed0": 0.9835804240395345,
+  "modality_shapley_mean_abs_logit": {
+    "text": 0.6849202513694763,
+    "structured": 3.535926103591919
+  },
+  "emap": {
+    "full_auc_sample": 0.9615384615384616,
+    "additive_projection_auc": 0.9626696832579186,
+    "additive_logit_rmse": 0.0890718623995781
+  },
+  "mean_abs_integrated_gradients_per_component": [
+    0.2447962760925293,
+    0.06555792689323425,
+    0.017879310995340347,
+    0.039248719811439514,
+    0.02722514420747757,
+    0.07730532437562943,
+    0.04637548327445984,
+    0.015403942205011845,
+    0.1016535758972168,
+    0.07279990613460541,
+    0.04248499497771263,
+    0.025516558438539505,
+    0.00711443368345499,
+    0.04012363776564598,
+    0.01644168049097061,
+    0.03256559744477272,
+    0.024069013074040413,
+    0.017016850411891937,
+    0.015063446015119553,
+    0.021395787596702576,
+    0.01662137731909752,
+    0.022111626341938972,
+    0.01671498268842697,
+    0.050474975258111954,
+    0.011876843869686127,
+    0.05309152230620384,
+    0.018497226759791374,
+    0.06241147965192795,
+    0.10043692588806152,
+    0.039924152195453644,
+    0.017272992059588432,
+    0.020100222900509834,
+    0.05920126661658287,
+    0.03376729413866997,
+    0.022247787564992905,
+    0.015980292111635208,
+    0.022367585450410843,
+    0.034360405057668686,
+    0.0240545142441988,
+    0.08901824802160263,
+    0.12197104841470718,
+    0.06976278126239777,
+    0.03372158110141754,
+    0.028953049331903458,
+    0.1105436161160469,
+    0.013048786669969559,
+    0.029591049998998642,
+    0.13822218775749207,
+    0.008570166304707527,
+    0.12680506706237793,
+    0.10928739607334137,
+    0.008015511557459831,
+    0.027902334928512573,
+    0.03791258484125137,
+    0.047324951738119125,
+    0.02546372078359127,
+    0.0699569582939148,
+    0.05090801417827606,
+    0.015625327825546265,
+    0.012690259143710136,
+    0.034262366592884064,
+    0.029977330937981606,
+    0.0463467612862587,
+    0.015739938244223595
+  ],
+  "mean_abs_shap_per_structured_feature": {
+    "years_experience": 1.5747641324996948,
+    "degree_idx": 1.4908878803253174,
+    "test_score": 1.1337298154830933,
+    "has_test": 0.13330163061618805,
+    "skill_match": 2.9534404277801514
+  },
+  "deletion_insertion_curves": {
+    "text": {
+      "deletion": [
+        {
+          "fraction_features_perturbed": 0,
+          "auc": 0.9835804240395345
+        },
+        {
+          "fraction_features_perturbed": 0.25,
+          "auc": 0.9867686912163239
+        },
+        {
+          "fraction_features_perturbed": 0.5,
+          "auc": 0.9850948509485096
+        },
+        {
+          "fraction_features_perturbed": 0.75,
+          "auc": 0.985812211063287
+        },
+        {
+          "fraction_features_perturbed": 1,
+          "auc": 0.9851745576279293
+        }
+      ],
+      "random_deletion": [
+        {
+          "fraction_features_perturbed": 0,
+          "auc": 0.9835804240395344,
+          "std_auc": 1.2412670766236366e-16
+        },
+        {
+          "fraction_features_perturbed": 0.25,
+          "auc": 0.9847122588872947,
+          "std_auc": 0.0008774977806167833
+        },
+        {
+          "fraction_features_perturbed": 0.5,
+          "auc": 0.9847600828949465,
+          "std_auc": 0.0009024823755598884
+        },
+        {
+          "fraction_features_perturbed": 0.75,
+          "auc": 0.9849354375896701,
+          "std_auc": 0.0008378684856379625
+        },
+        {
+          "fraction_features_perturbed": 1,
+          "auc": 0.9851745576279292,
+          "std_auc": 1.2412670766236366e-16
+        }
+      ],
+      "insertion": [
+        {
+          "fraction_features_restored": 0,
+          "auc": 0.9851745576279293
+        },
+        {
+          "fraction_features_restored": 0.25,
+          "auc": 0.9818268770923003
+        },
+        {
+          "fraction_features_restored": 0.5,
+          "auc": 0.982783357245337
+        },
+        {
+          "fraction_features_restored": 0.75,
+          "auc": 0.9829427706041766
+        },
+        {
+          "fraction_features_restored": 1,
+          "auc": 0.9835804240395345
+        }
+      ]
+    },
+    "structured": {
+      "deletion": [
+        {
+          "fraction_features_perturbed": 0,
+          "auc": 0.9835804240395345
+        },
+        {
+          "fraction_features_perturbed": 0.25,
+          "auc": 0.825601785429619
+        },
+        {
+          "fraction_features_perturbed": 0.5,
+          "auc": 0.7667782560178544
+        },
+        {
+          "fraction_features_perturbed": 0.75,
+          "auc": 0.897895743663319
+        },
+        {
+          "fraction_features_perturbed": 1,
+          "auc": 0.8933524629363941
+        }
+      ],
+      "random_deletion": [
+        {
+          "fraction_features_perturbed": 0,
+          "auc": 0.9835804240395344,
+          "std_auc": 1.2412670766236366e-16
+        },
+        {
+          "fraction_features_perturbed": 0.25,
+          "auc": 0.9072851904989638,
+          "std_auc": 0.07592661396946716
+        },
+        {
+          "fraction_features_perturbed": 0.5,
+          "auc": 0.8899250757213455,
+          "std_auc": 0.08204723496288416
+        },
+        {
+          "fraction_features_perturbed": 0.75,
+          "auc": 0.8202773792443807,
+          "std_auc": 0.07494921252104876
+        },
+        {
+          "fraction_features_perturbed": 1,
+          "auc": 0.893352462936394,
+          "std_auc": 1.2412670766236366e-16
+        }
+      ],
+      "insertion": [
+        {
+          "fraction_features_restored": 0,
+          "auc": 0.8933524629363941
+        },
+        {
+          "fraction_features_restored": 0.25,
+          "auc": 0.9055475848876136
+        },
+        {
+          "fraction_features_restored": 0.5,
+          "auc": 0.9384664434879643
+        },
+        {
+          "fraction_features_restored": 0.75,
+          "auc": 0.982863063924757
+        },
+        {
+          "fraction_features_restored": 1,
+          "auc": 0.9835804240395345
+        }
+      ]
+    }
+  },
+  "randomization_sanity": {
+    "head_reset_ig_spearman": 0.7583519503602969
+  },
+  "gallery_counts": {
+    "correct": 209,
+    "incorrect": 16
+  }
+}

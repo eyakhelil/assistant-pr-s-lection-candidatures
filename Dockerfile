@@ -17,7 +17,6 @@ COPY src ./src
 COPY reports/task5_f ./reports/task5_f
 COPY reports/plots ./reports/plots
 COPY reports/task5_e/plots ./reports/task5_e/plots
-COPY data/processed ./data/processed
 USER appuser
 EXPOSE 8000 8501 5000
 CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

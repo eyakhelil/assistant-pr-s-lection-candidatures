@@ -127,7 +127,13 @@ def main():
                     [23*mm, 31*mm, 38*mm, 22*mm, 24*mm, 19*mm]),
               Spacer(1, 3*mm), img("reports/task5_a/plots/roc_pr.png", width=155*mm, height=75*mm),
               P(f"McNemar : {mcnemar_summary}.", "Smallx"),
-              P(f"Wilcoxon (|p - y|) : {wilcoxon_summary}.", "Smallx"), PageBreak()]
+              P(f"Wilcoxon (|p - y|) : {wilcoxon_summary}.", "Smallx"),
+              P(f"Interprétation honnête : sur le test propre, struct_only ({fmt(a['models']['struct_only']['auc']['mean'])}) "
+                f"et concat ({fmt(a['models']['concat']['auc']['mean'])}) devancent GMU ({fmt(a['models']['gmu']['auc']['mean'])}). "
+                "McNemar ne montre pas de différence significative sur les décisions binaires (p >= 0,25), tandis que Wilcoxon "
+                "sur |p - y| montre un écart significatif en faveur de struct_only sur la majorité des graines. "
+                "La GMU n'est donc pas meilleure sur données complètes propres; elle est retenue uniquement pour sa "
+                "résistance en cas d'absence de la modalité structurée.", "Smallx"), PageBreak()]
 
     # 4 B
     bp = b["best_params"]
@@ -188,9 +194,15 @@ def main():
     s_del = e["deletion_insertion_curves"]["structured"]["deletion"]
     s_rand = e["deletion_insertion_curves"]["structured"].get("random_deletion", [])
     s_ins = e["deletion_insertion_curves"]["structured"]["insertion"]
-    rand_txt = f" (suppression aléatoire 25 % : {fmt(s_rand[1]['auc'])})" if len(s_rand) > 1 else ""
+    t_del = e["deletion_insertion_curves"]["text"]["deletion"]
+    t_rand = e["deletion_insertion_curves"]["text"].get("random_deletion", [])
+    rand_txt = f" (suppression aléatoire 25 % : {fmt(s_rand[1]['auc'])}, 50 % : {fmt(s_rand[2]['auc'])})" if len(s_rand) > 2 else ""
+    t_rand_txt = f" vs aléatoire 25 % : {fmt(t_rand[1]['auc'])}" if len(t_rand) > 1 else ""
     story += [P("E — Fidélité, cohérence et exemples", "H"),
-              P(f"La remise à zéro des composantes les plus attribuées est comparée à une suppression aléatoire et à l'insertion. Pour les variables structurées, retirer 25 % des composantes fait passer l'AUC de {fmt(s_del[0]['auc'])} à {fmt(s_del[1]['auc'])}{rand_txt}; les réintroduire la fait passer de {fmt(s_ins[0]['auc'])} à {fmt(s_ins[1]['auc'])}."),
+              P(f"La remise à zéro des composantes les plus attribuées est comparée à une suppression aléatoire et à l'insertion. "
+                f"Pour les variables structurées, retirer 25 % puis 50 % des composantes fait chuter l'AUC de {fmt(s_del[0]['auc'])} à {fmt(s_del[1]['auc'])} puis {fmt(s_del[2]['auc'])}{rand_txt}, "
+                f"ce qui confirme la fidélité des attributions SHAP par rapport au hasard; les réintroduire fait passer l'AUC de {fmt(s_ins[0]['auc'])} à {fmt(s_ins[1]['auc'])}. "
+                f"Pour le texte, l'AUC passe de {fmt(t_del[0]['auc'])} à {fmt(t_del[1]['auc'])} à 25 %{t_rand_txt} : la suppression ordonnée par IG ne dégrade pas le score et ne dépasse pas la référence aléatoire."),
               P(f"Le test de randomisation de la tête donne une corrélation de Spearman IG originale/randomisée de {fmt(e['randomization_sanity']['head_reset_ig_spearman'], 3)}. La galerie contient {e['gallery_counts']['correct']} exemples corrects et {e['gallery_counts']['incorrect']} erreurs au seuil 0,5."),
               table(gallery_rows, [18*mm, 23*mm, 25*mm, 30*mm, 74*mm]),
               P("Artefacts inspectables : reports/task5_e/metrics.json, attributions.npz et gallery.json.", "Smallx"), PageBreak()]

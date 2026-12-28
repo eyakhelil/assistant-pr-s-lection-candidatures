@@ -194,7 +194,7 @@ stages:
     params:
       - configs/params.yaml: [train, structured, paths]
     outs:
-      - reports/task5_e
+      - reports/task5_e: {cache: false}
   finalize:
     cmd: python -m src.finalize
     deps:
@@ -213,7 +213,7 @@ stages:
     params:
       - configs/params.yaml: [train, structured, paths, mlflow]
     outs:
-      - reports/task5_f
+      - reports/task5_f: {cache: false}
   task5_report:
     cmd: python scripts/build_task5_report.py
     deps:

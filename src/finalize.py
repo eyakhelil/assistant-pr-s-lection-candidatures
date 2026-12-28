@@ -1,17 +1,22 @@
 """T5-F: choose, benchmark and register the validation-selected final candidate."""
 import json
+import tempfile
 import time
 from pathlib import Path
 
+import joblib
 import mlflow
 import mlflow.pytorch
 import numpy as np
+import pandas as pd
 import torch
 from mlflow.tracking import MlflowClient
 from sklearn.metrics import roc_auc_score
 
+from src.data.dataset import fit_scaler
 from src.engine import build_model, make_loader
-from src.utils import load_params
+from src.preprocessing.inference_prep import fit_text_pipeline
+from src.utils import load_params, paths
 
 
 def benchmark(model, text, structured, repeats=250):
@@ -135,6 +140,16 @@ def main():
         },
     }
 
+    train_df = pd.read_csv(paths(p)["processed"] / "train.csv")
+    text_pipeline = fit_text_pipeline(p, train_df["text"].astype(str).tolist())
+    scaler = fit_scaler(p)
+    preprocess_bundle = {
+        "text_pipeline": text_pipeline,
+        "scaler": scaler,
+        "train_positive_rate": float(train_df["label"].mean()),
+        "train_missing_test_rate": float(1.0 - train_df["has_test"].mean()),
+    }
+
     mlflow.set_tracking_uri(p["mlflow"]["tracking_uri"])
     mlflow.set_experiment(p["mlflow"]["experiment"])
     registered_name = f"projet6-task5-final-{selected.replace('_', '-')}"
@@ -149,6 +164,10 @@ def main():
                             "latency_p50_batch1_ms": latency["1"]["p50_ms_per_batch"],
                             "latency_p95_batch1_ms": latency["1"]["p95_ms_per_batch"]})
         mlflow.log_artifact(str(checkpoint_path), artifact_path="checkpoint")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            prep_path = Path(tmpdir) / "preprocess.joblib"
+            joblib.dump(preprocess_bundle, prep_path)
+            mlflow.log_artifact(str(prep_path), artifact_path="preprocess")
         mlflow.log_dict(summary, "final_selection_metrics.json")
         model_info = mlflow.pytorch.log_model(model, artifact_path="model", registered_model_name=registered_name)
         client = MlflowClient()

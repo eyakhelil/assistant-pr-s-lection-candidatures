@@ -78,15 +78,22 @@ Les sorties vont dans `reports/task5_e/` : Shapley par modalité, projection EMA
 ## Livrables de remise Tâche 5
 Le rapport PDF de 10–15 pages est construit à partir des sorties A–F par `python scripts/build_task5_report.py` ou `dvc repro task5_report` (dépendance `requirements-docs.txt`). Le PDF de remise est `reports/task5_report.pdf`; la sortie suivie par DVC est `reports/generated/task5_report.pdf`. Le script minuté de démonstration de 7 minutes est dans `docs/demo_task5.md`. Le tag Git `task5` identifie l'état complet de remise.
 
-## Tâche 6 — API (première étape)
-L'API FastAPI charge le modèle `struct_only` via l'alias MLflow `champion`. Elle attend une modalité structurée valide; le texte est accepté mais ignoré par ce modèle. Les champs structurés manquants provoquent une erreur de validation, car le modèle ne sait pas se rabattre sur le texte.
+## Tâche 6 — API et conteneurisation
+L'API FastAPI charge le modèle `gmu` (`projet6-task5-final-gmu`) via l'alias MLflow `champion`, ainsi que les artefacts de prétraitement (`TF-IDF`, `TruncatedSVD`, `scaler`) enregistrés sur le même run MLflow. Aucun fichier `data/processed/*.csv` n'est requis au moment du service.
+
+Les modalités `text` et `structured` sont toutes deux facultatives (au moins une est requise). L'API applique les masques de modalité correspondants et signale les modalités utilisées/absentes dans la réponse.
+
+### Obtenir le modèle depuis un clone propre
+Un clone Git frais ne contient pas `mlruns/` (ignoré par Git). Pour obtenir le modèle `champion` et ses artefacts :
+1. Si un remote DVC/MLflow est configuré : `dvc pull` (ou pointer `MLFLOW_TRACKING_URI` vers le serveur MLflow distant).
+2. En local sans remote : exécuter `pip install -r requirements.txt -r requirements-fusion.txt` puis `dvc repro` (génère `mlruns/`, entraîne les modèles et enregistre `projet6-task5-final-gmu@champion` avec le bundle de prétraitement).
 
 ```powershell
 pip install -r requirements-task6.txt
 uvicorn src.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Routes disponibles : `/health`, `/model-info`, `/predict`, `/metrics` (format Prometheus) et `/monitoring` (résumé de dérive). Documentation interactive : `http://127.0.0.1:8000/docs`. Le service doit démarrer depuis la racine du dépôt, avec les données train nécessaires au scaler présentes et le registre local MLflow accessible.
+Routes disponibles : `/health`, `/model-info`, `/predict`, `/metrics` (format Prometheus) et `/monitoring` (résumé de dérive). Documentation interactive : `http://127.0.0.1:8000/docs`.
 
 Exemple de requête :
 ```json

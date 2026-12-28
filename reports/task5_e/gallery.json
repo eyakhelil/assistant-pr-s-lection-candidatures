@@ -1,0 +1,167 @@
+[
+  {
+    "index": 1,
+    "status": "correct",
+    "label": 0,
+    "probability": 0.002772295381873846,
+    "text": "professional profile: web dev specialist. 9 years of experience in the field. education: high school diploma. key skills: budgeting, nlp. strong team player with excellent communication and problem solving abilities. comfortable working in international and multicultural environments. recognized for rigor, autonomy and attention to detail in every assignment.",
+    "modality_shap_text": -1.3867719173431396,
+    "modality_shap_structured": -4.488901138305664,
+    "top_structured_feature": "skill_match",
+    "top_text_component": 47
+  },
+  {
+    "index": 2,
+    "status": "correct",
+    "label": 0,
+    "probability": 0.20444808900356293,
+    "text": "professional profile: data science specialist. 4 years of experience in the field. education: bachelor degree. key skills: sql, sap, nodejs, statistics. led several projects from planning to delivery while respecting deadlines and budgets. strong team player with excellent communication and problem solving abilities. comfortable working in international and multicultural environments.",
+    "modality_shap_text": -0.8549096584320068,
+    "modality_shap_structured": -0.4941815137863159,
+    "top_structured_feature": "test_score",
+    "top_text_component": 0
+  },
+  {
+    "index": 3,
+    "status": "correct",
+    "label": 1,
+    "probability": 0.995306670665741,
+    "text": "professional profile: hr specialist. 7 years of experience in the field. education: bachelor degree. key skills: tensorflow, onboarding, rest, mediation, coaching, recruitment. recognized for rigor, autonomy and attention to detail in every assignment. comfortable working in international and multicultural environments. strong team player with excellent communication and problem solving abilities.",
+    "modality_shap_text": 0.9386169910430908,
+    "modality_shap_structured": 4.427925109863281,
+    "top_structured_feature": "skill_match",
+    "top_text_component": 0
+  },
+  {
+    "index": 4,
+    "status": "correct",
+    "label": 0,
+    "probability": 0.1747821867465973,
+    "text": "professional profile: web dev specialist. 5 years of experience in the field. education: high school diploma. key skills: rest, nodejs, sap, nlp, html, git. comfortable working in international and multicultural environments. led several projects from planning to delivery while respecting deadlines and budgets. passionate about continuous learning and sharing knowledge with colleagues.",
+    "modality_shap_text": -0.11088216304779053,
+    "modality_shap_structured": -1.431593894958496,
+    "top_structured_feature": "skill_match",
+    "top_text_component": 0
+  },
+  {
+    "index": 5,
+    "status": "correct",
+    "label": 1,
+    "probability": 0.9562114477157593,
+    "text": "professional profile: web dev specialist. 1 years of experience in the field. education: master degree. key skills: rest, nodejs, reporting, react, git, typescript, sql. passionate about continuous learning and sharing knowledge with colleagues. comfortable working in international and multicultural environments. recognized for rigor, autonomy and attention to detail in every assignment.",
+    "modality_shap_text": 0.36937445402145386,
+    "modality_shap_structured": 2.7238621711730957,
+    "top_structured_feature": "skill_match",
+    "top_text_component": 0
+  },
+  {
+    "index": 0,
+    "status": "incorrect",
+    "label": 0,
+    "probability": 0.639432430267334,
+    "text": "professional profile: hr specialist. 9 years of experience in the field. education: bachelor degree. key skills: recruitment, typescript, coaching, nlp. strong team player with excellent communication and problem solving abilities. comfortable working in international and multicultural environments. recognized for rigor, autonomy and attention to detail in every assignment.",
+    "modality_shap_text": -0.06480512768030167,
+    "modality_shap_structured": 0.6473376750946045,
+    "top_structured_feature": "years_experience",
+    "top_text_component": 47
+  },
+  {
+    "index": 14,
+    "status": "incorrect",
+    "label": 0,
+    "probability": 0.7399480938911438,
+    "text": "professional profile: accounting specialist. 0 years of experience in the field. education: high school diploma. key skills: audit, css, sap, payroll, statistics, reporting, taxation. recognized for rigor, autonomy and attention to detail in every assignment. comfortable working in international and multicultural environments. strong team player with excellent communication and problem solving abilities.",
+    "modality_shap_text": 0.14811381697654724,
+    "modality_shap_structured": 0.90721595287323,
+    "top_structured_feature": "skill_match",
+    "top_text_component": 0
+  },
+  {
+    "index": 18,
+    "status": "incorrect",
+    "label": 0,
+    "probability": 0.5316548943519592,
+    "text": "professional profile: web dev specialist. 0 years of experience in the field. education: master degree. key skills: rest, css, audit, nlp, html. strong team player with excellent communication and problem solving abilities. comfortable working in international and multicultural environments. passionate about continuous learning and sharing knowledge with colleagues.",
+    "modality_shap_text": 0.0696994960308075,
+    "modality_shap_structured": 0.0667203962802887,
+    "top_structured_feature": "years_experience",
+    "top_text_component": 32
+  },
+  {
+    "index": 37,
+    "status": "incorrect",
+    "label": 1,
+    "probability": 0.4693024158477783,
+    "text": "professional profile: data science specialist. 5 years of experience in the field. education: master degree. key skills: ifrs, sql, python, javascript, sklearn. led several projects from planning to delivery while respecting deadlines and budgets. recognized for rigor, autonomy and attention to detail in every assignment. strong team player with excellent communication and problem solving abilities.",
+    "modality_shap_text": -0.5913428068161011,
+    "modality_shap_structured": 0.4780285358428955,
+    "top_structured_feature": "test_score",
+    "top_text_component": 41
+  },
+  {
+    "index": 40,
+    "status": "incorrect",
+    "label": 1,
+    "probability": 0.49435165524482727,
+    "text": "professional profile: hr specialist. 8 years of experience in the field. education: high school diploma. key skills: tensorflow, onboarding, training, kpi, nodejs. comfortable working in international and multicultural environments. passionate about continuous learning and sharing knowledge with colleagues. led several projects from planning to delivery while respecting deadlines and budgets.",
+    "modality_shap_text": -0.12535899877548218,
+    "modality_shap_structured": 0.11239561438560486,
+    "top_structured_feature": "degree_idx",
+    "top_text_component": 0
+  },
+  {
+    "index": 63,
+    "status": "incorrect",
+    "label": 0,
+    "probability": 0.9823764562606812,
+    "text": "professional profile: data science specialist. education: master degree. key skills: nlp, pandas, reporting, react, tensorflow. recognized for rigor, autonomy and attention to detail in every assignment. strong team player with excellent communication and problem solving abilities. passionate about continuous learning and sharing knowledge with colleagues.",
+    "modality_shap_text": 0.2528686821460724,
+    "modality_shap_structured": 3.7775049209594727,
+    "top_structured_feature": "test_score",
+    "top_text_component": 0
+  },
+  {
+    "index": 66,
+    "status": "incorrect",
+    "label": 0,
+    "probability": 0.524597704410553,
+    "text": "professional profile: accounting specialist. 0 years of experience in the field. education: phd doctorate. key skills: visualization, payroll, git, audit. recognized for rigor, autonomy and attention to detail in every assignment. passionate about continuous learning and sharing knowledge with colleagues. comfortable working in international and multicultural environments.",
+    "modality_shap_text": 0.3892756402492523,
+    "modality_shap_structured": -0.28117454051971436,
+    "top_structured_feature": "degree_idx",
+    "top_text_component": 0
+  },
+  {
+    "index": 95,
+    "status": "incorrect",
+    "label": 0,
+    "probability": 0.535450279712677,
+    "text": "professional profile: hr specialist. 5 years of experience in the field. education: phd doctorate. key skills: sql, mediation, css, labor_law. led several projects from planning to delivery while respecting deadlines and budgets. recognized for rigor, autonomy and attention to detail in every assignment. comfortable working in international and multicultural environments.",
+    "modality_shap_text": 0.4653335213661194,
+    "modality_shap_structured": -0.3136632442474365,
+    "top_structured_feature": "degree_idx",
+    "top_text_component": 47
+  },
+  {
+    "index": 98,
+    "status": "incorrect",
+    "label": 1,
+    "probability": 0.05546337738633156,
+    "text": "professional profile: web dev specialist. 8 years of experience in the field. education: bachelor degree. key skills: rest, budgeting, javascript, tensorflow. led several projects from planning to delivery while respecting deadlines and budgets. comfortable working in international and multicultural environments. strong team player with excellent communication and problem solving abilities.",
+    "modality_shap_text": -1.0885729789733887,
+    "modality_shap_structured": -1.7367675304412842,
+    "top_structured_feature": "skill_match",
+    "top_text_component": 0
+  },
+  {
+    "index": 115,
+    "status": "incorrect",
+    "label": 0,
+    "probability": 0.7515204548835754,
+    "text": "professional profile: hr specialist. education: phd doctorate. key skills: git, sklearn, labor_law. strong team player with excellent communication and problem solving abilities. led several projects from planning to delivery while respecting deadlines and budgets. passionate about continuous learning and sharing knowledge with colleagues.",
+    "modality_shap_text": 0.5600396990776062,
+    "modality_shap_structured": 0.5563291907310486,
+    "top_structured_feature": "degree_idx",
+    "top_text_component": 0
+  }
+]

@@ -1,4 +1,4 @@
-model_name: projet6-task5-final-struct-only
+model_name: projet6-task5-final-gmu
 model_alias: champion
 model_version_fallback: "2"
 max_text_chars: 20000
