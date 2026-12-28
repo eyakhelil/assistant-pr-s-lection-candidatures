@@ -1,7 +1,5 @@
 """Robustesse T5-D sur les checkpoints retenus par validation, sans sélection sur test."""
-import copy
 import json
-import re
 from pathlib import Path
 
 import matplotlib
@@ -17,7 +15,7 @@ from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import roc_auc_score
 
-from src.engine import build_model, make_loader, set_determinism
+from src.engine import build_model, make_loader
 from src.train import train_one
 from src.utils import get_logger, load_params
 
@@ -131,7 +129,6 @@ def main():
     y = frame["label"].to_numpy(dtype=int)
     text_base, struct_base = ds.t.numpy(), ds.s.numpy()
     mask_one = np.ones(len(y), dtype=np.float32)
-    mask_zero = np.zeros(len(y), dtype=np.float32)
     train_frame = pd.read_csv("data/processed/train.csv")
     text_encoder = fit_text_encoder(p, train_frame["text"].astype(str).tolist())
     clean_reencoded = text_encoder(frame["text"].astype(str).tolist())
@@ -139,7 +136,6 @@ def main():
     embed_consistency = {"max_abs_difference_cached_vs_refit": float(np.max(np.abs(clean_reencoded - cached_raw))),
                          "mean_abs_difference_cached_vs_refit": float(np.mean(np.abs(clean_reencoded - cached_raw))),
                          "fit_split": "train only"}
-    sc = ds.t.numpy()
     # Recover the train-only embedding normalization from the dataset's transformed train fit.
     from src.data.dataset import fit_scaler
     scaler = fit_scaler(p)

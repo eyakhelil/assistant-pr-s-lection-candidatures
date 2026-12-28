@@ -1,5 +1,4 @@
 """T5-E: explanations and multimodal interaction diagnostics for the selected GMU."""
-import itertools
 import json
 from pathlib import Path
 

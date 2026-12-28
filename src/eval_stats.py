@@ -25,7 +25,7 @@ MODELS = ("text_only", "struct_only", "concat", "late", "gmu", "gmu_noaux")
 
 def ece(y, prob, bins=10):
     edges = np.linspace(0.0, 1.0, bins + 1)
-    total, n = 0.0, len(y)
+    total = 0.0
     for i in range(bins):
         mask = (prob >= edges[i]) & (prob < edges[i + 1] if i < bins - 1 else prob <= edges[i + 1])
         if mask.any():
@@ -182,7 +182,7 @@ def main():
     fpr_grid, rec_grid = np.linspace(0, 1, 201), np.linspace(0, 1, 201)
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
     for name in MODELS:
-        fprs, tprs, precs = [], [], []
+        fprs, precs = [], []
         for prob in preds[name]:
             fpr, tpr, _ = roc_curve(y_ref, prob)
             fprs.append(np.interp(fpr_grid, fpr, tpr))

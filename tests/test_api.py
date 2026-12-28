@@ -1,6 +1,4 @@
 """Tests d'intégration et de parité pour l'API Tâche 6 (GMU multimodale)."""
-from pathlib import Path
-
 from fastapi.testclient import TestClient
 import numpy as np
 import pandas as pd

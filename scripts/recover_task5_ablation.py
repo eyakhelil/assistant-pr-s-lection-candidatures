@@ -74,7 +74,8 @@ def main():
     (out / "metrics.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     with (out / "results.csv").open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
-        writer.writeheader(); writer.writerows(rows)
+        writer.writeheader()
+        writer.writerows(rows)
     labels = list(result["ablations"])
     fig, ax = plt.subplots(figsize=(10, 5))
     x = np.arange(len(labels))
@@ -82,9 +83,14 @@ def main():
            yerr=[result["ablations"][k]["std_val_auc"] for k in labels], capsize=3,
            color=["#356a9a" if k == "full_gmu" else "#8fb4d8" for k in labels])
     ax.axhline(full, color="#a33", linestyle="--", linewidth=1, label="GMU complète")
-    ax.set_xticks(x, labels, rotation=25, ha="right"); ax.set_ylabel("AUC validation (moyenne ± é.-t.)")
-    ax.set_title("Ablations un composant à la fois"); ax.legend(fontsize=8); ax.grid(axis="y", alpha=.2)
-    fig.tight_layout(); fig.savefig(plots / "ablation_auc.png", dpi=160); plt.close(fig)
+    ax.set_xticks(x, labels, rotation=25, ha="right")
+    ax.set_ylabel("AUC validation (moyenne ± é.-t.)")
+    ax.set_title("Ablations un composant à la fois")
+    ax.legend(fontsize=8)
+    ax.grid(axis="y", alpha=.2)
+    fig.tight_layout()
+    fig.savefig(plots / "ablation_auc.png", dpi=160)
+    plt.close(fig)
     lines = ["# Tâche 5 — Phase C : ablations", "",
         f"Point de départ : meilleure configuration GMU Optuna; {len(seeds)} graines, sélection/arrêt sur validation, test non chargé.", "",
         "| Ablation | AUC validation moyenne ± é.-t. | Δ vs GMU complète |", "|---|---:|---:|"]
