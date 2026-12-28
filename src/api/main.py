@@ -343,14 +343,14 @@ def monitoring(request: Request):
         embs = list(service.monitor_embs)
         if len(embs) >= 5:
             emb_arr = np.asarray(embs, dtype=np.float32)
-            mean_shift_l2 = float(np.linalg.norm(emb_arr.mean(axis=0)))
+            mean_shift_rms = float(np.sqrt(np.mean(emb_arr.mean(axis=0) ** 2)))
             mmd = (_rbf_mmd2(emb_arr, service.train_emb_sample)
                    if service.train_emb_sample is not None else 0.0)
             t_alert = (
-                mean_shift_l2 >= float(service.serving.get("text_shift_threshold", 1.5))
+                mean_shift_rms >= float(service.serving.get("text_shift_threshold", 0.35))
                 or mmd >= float(service.serving.get("text_mmd_threshold", 0.04))
             )
-            text_drift = {"mean_shift_l2": mean_shift_l2, "mmd_rbf": mmd, "alert": t_alert}
+            text_drift = {"mean_shift_rms": mean_shift_rms, "mmd_rbf": mmd, "alert": t_alert}
             if t_alert:
                 alerts.append("text_embedding_drift")
     else:
