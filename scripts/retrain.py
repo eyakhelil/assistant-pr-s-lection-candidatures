@@ -24,6 +24,23 @@ from src.train import train_one
 from src.utils import get_logger, load_params, paths
 
 
+def compute_promotion_margin(metrics_path="reports/task5_a/metrics.json", model_name="gmu",
+                             n_std=2.0, fallback_margin=0.0035):
+    """Return minimum AUC gain justified by seed-to-seed standard deviation."""
+    path = Path(metrics_path)
+    if path.exists():
+        data = json.loads(path.read_text(encoding="utf-8"))
+        std = data.get("models", {}).get(model_name, {}).get("auc", {}).get("std")
+        if std is not None and float(std) > 0:
+            return float(n_std * float(std))
+    return float(fallback_margin)
+
+
+def should_promote(champion_auc: float, challenger_auc: float, margin: float) -> bool:
+    """Promote only if challenger beats champion by strictly more than the seed-noise margin."""
+    return (challenger_auc - champion_auc) > margin
+
+
 def eval_mlflow_model(model, text_pipeline, scaler, ref_df, p):
     probs = []
     model.eval()
@@ -56,7 +73,9 @@ def main():
     parser.add_argument("--reference-csv", default="data/processed/test.csv")
     parser.add_argument("--model-name", default="projet6-task5-final-gmu")
     parser.add_argument("--run-dvc-repro", action="store_true", help="Exécute dvc repro avant la comparaison")
-    parser.add_argument("--promote", action="store_true", help="Promeut le challenger si son AUC dépasse le champion")
+    parser.add_argument("--promote", action="store_true", help="Promeut le challenger si son gain dépasse la marge")
+    parser.add_argument("--margin", type=float, default=None,
+                        help="Marge minimale d'AUC (défaut : 2 * écart-type inter-graines)")
     args = parser.parse_args()
 
     p = load_params()
@@ -97,7 +116,8 @@ def main():
     challenger_scaler = fit_scaler(p)
     challenger_auc = eval_mlflow_model(challenger_model, challenger_pipe, challenger_scaler, ref_df, p)
 
-    better = challenger_auc > champ_auc
+    margin = args.margin if args.margin is not None else compute_promotion_margin()
+    better = should_promote(champ_auc, challenger_auc, margin)
     promoted = False
     new_version = None
     if better and args.promote:
@@ -126,6 +146,8 @@ def main():
         "champion_version": str(champ_reg.version),
         "champion_auc": champ_auc,
         "challenger_auc": challenger_auc,
+        "auc_gain": challenger_auc - champ_auc,
+        "promotion_margin": margin,
         "challenger_is_better": better,
         "promoted": promoted,
         "new_champion_version": new_version,
