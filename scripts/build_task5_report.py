@@ -91,8 +91,12 @@ def main():
         f"{comp} : p = {', '.join(fmt(x['exact_two_sided_p']) for x in tests)}"
         for comp, tests in a.get("mcnemar", {}).items()
     )
+    wilcoxon_auc_summary = "; ".join(
+        f"{comp} : Δ={res['mean_diff_a_minus_b']:+.4f}, p={fmt(res['two_sided_p'])} (favorise {res['favors']})"
+        for comp, res in a.get("wilcoxon_auc", {}).items()
+    )
     wilcoxon_summary = "; ".join(
-        f"{comp} : p = {', '.join(fmt(x['two_sided_p']) for x in tests)}"
+        f"{comp} : " + ", ".join(f"{fmt(x['two_sided_p'])} ({x.get('favors', '?')})" for x in tests)
         for comp, tests in a.get("wilcoxon", {}).items()
     )
 
@@ -127,7 +131,8 @@ def main():
                     [23*mm, 31*mm, 38*mm, 22*mm, 24*mm, 19*mm]),
               Spacer(1, 3*mm), img("reports/task5_a/plots/roc_pr.png", width=155*mm, height=75*mm),
               P(f"McNemar : {mcnemar_summary}.", "Smallx"),
-              P(f"Wilcoxon (|p - y|) : {wilcoxon_summary}.", "Smallx"),
+              P(f"Wilcoxon apparié sur les AUC ({n_seeds} graines) : {wilcoxon_auc_summary}.", "Smallx"),
+              P(f"Wilcoxon par exemple sur |p - y| (complément) : {wilcoxon_summary}.", "Smallx"),
               P(f"Interprétation honnête : sur le test propre, struct_only ({fmt(a['models']['struct_only']['auc']['mean'])}) "
                 f"et concat ({fmt(a['models']['concat']['auc']['mean'])}) devancent GMU ({fmt(a['models']['gmu']['auc']['mean'])}). "
                 "McNemar ne montre pas de différence significative sur les décisions binaires (p >= 0,25), tandis que Wilcoxon "

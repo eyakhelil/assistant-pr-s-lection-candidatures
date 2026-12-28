@@ -81,16 +81,33 @@ def mcnemar(y, p_a, p_b):
             "discordant": discordant, "exact_two_sided_p": p}
 
 
-def wilcoxon_test(y, p_a, p_b):
+def wilcoxon_test(y, p_a, p_b, name_a="gmu", name_b="baseline"):
     err_a = np.abs(p_a - y)
     err_b = np.abs(p_b - y)
     diff = err_a - err_b
+    mean_a, mean_b = float(err_a.mean()), float(err_b.mean())
+    favors = name_a if mean_a < mean_b else (name_b if mean_b < mean_a else "tie")
     if np.allclose(diff, 0.0):
         return {"statistic": 0.0, "two_sided_p": 1.0,
-                "mean_abs_err_a": float(err_a.mean()), "mean_abs_err_b": float(err_b.mean())}
+                "mean_abs_err_a": mean_a, "mean_abs_err_b": mean_b, "favors": "tie"}
     res = wilcoxon(err_a, err_b, zero_method="wilcox", alternative="two-sided")
     return {"statistic": float(res.statistic), "two_sided_p": float(res.pvalue),
-            "mean_abs_err_a": float(err_a.mean()), "mean_abs_err_b": float(err_b.mean())}
+            "mean_abs_err_a": mean_a, "mean_abs_err_b": mean_b, "favors": favors}
+
+
+def wilcoxon_auc_across_seeds(aucs_a, aucs_b, name_a="gmu", name_b="baseline"):
+    a, b = np.asarray(aucs_a, dtype=float), np.asarray(aucs_b, dtype=float)
+    diff = a - b
+    mean_diff = float(diff.mean())
+    favors = name_a if mean_diff > 0 else (name_b if mean_diff < 0 else "tie")
+    if np.allclose(diff, 0.0):
+        return {"n_seeds": int(len(a)), "statistic": 0.0, "two_sided_p": 1.0,
+                "mean_auc_a": float(a.mean()), "mean_auc_b": float(b.mean()),
+                "mean_diff_a_minus_b": mean_diff, "favors": "tie"}
+    res = wilcoxon(a, b, zero_method="wilcox", alternative="two-sided")
+    return {"n_seeds": int(len(a)), "statistic": float(res.statistic), "two_sided_p": float(res.pvalue),
+            "mean_auc_a": float(a.mean()), "mean_auc_b": float(b.mean()),
+            "mean_diff_a_minus_b": mean_diff, "favors": favors}
 
 
 def main():
@@ -126,8 +143,9 @@ def main():
                             "bootstrap_replicates": BOOTSTRAP_REPS,
                             "bootstrap_unit": "échantillons test, rééchantillonnage stratifié implicite par rejet des réplications mono-classe",
                             "mcnemar": "exact binomial bilatéral, prédictions appariées par graine",
-                            "wilcoxon": "Wilcoxon signed-rank bilatéral sur |p - y| apparié par graine",
-                            "primary_metric": "ROC-AUC"}, "n_test": int(len(y_ref)), "models": {}, "mcnemar": {}, "wilcoxon": {}}
+                            "wilcoxon_auc_across_seeds": "Wilcoxon signed-rank apparié sur les AUC de test par graine",
+                            "wilcoxon": "Wilcoxon signed-rank bilatéral sur |p - y| apparié par graine (complément)",
+                            "primary_metric": "ROC-AUC"}, "n_test": int(len(y_ref)), "models": {}, "mcnemar": {}, "wilcoxon_auc": {}, "wilcoxon": {}}
     for name in MODELS:
         metrics = [score_row(y_ref, pr) for pr in preds[name]]
         fields = ("auc", "average_precision", "accuracy", "precision_macro", "recall_macro",
@@ -148,8 +166,13 @@ def main():
     for baseline in ("struct_only", "concat"):
         summary["mcnemar"][f"gmu_vs_{baseline}"] = [
             mcnemar(y_ref, preds["gmu"][i], preds[baseline][i]) for i in range(len(seeds))]
+        aucs_gmu = [m["auc"] for m in summary["models"]["gmu"]["per_seed"]]
+        aucs_base = [m["auc"] for m in summary["models"][baseline]["per_seed"]]
+        summary["wilcoxon_auc"][f"gmu_vs_{baseline}"] = wilcoxon_auc_across_seeds(
+            aucs_gmu, aucs_base, name_a="gmu", name_b=baseline)
         summary["wilcoxon"][f"gmu_vs_{baseline}"] = [
-            wilcoxon_test(y_ref, preds["gmu"][i], preds[baseline][i]) for i in range(len(seeds))]
+            wilcoxon_test(y_ref, preds["gmu"][i], preds[baseline][i], name_a="gmu", name_b=baseline)
+            for i in range(len(seeds))]
 
     out = Path("reports/task5_a")
     plots = out / "plots"
@@ -251,10 +274,16 @@ def main():
               "| Comparaison | p par graine |", "|---|---|"]
     for comparison, tests in summary["mcnemar"].items():
         lines.append(f"| {comparison} | " + ", ".join(f"{x['exact_two_sided_p']:.4f}" for x in tests) + " |")
-    lines += ["", "## Wilcoxon signed-rank par graine (erreur absolue |p - y|)", "",
-              "| Comparaison | p par graine |", "|---|---|"]
+    lines += ["", "## Wilcoxon apparié sur les AUC de test par graine", "",
+              "| Comparaison | n graines | Δ AUC (GMU - réf.) | p bilatéral | Modèle favorisé |", "|---|---:|---:|---:|---|"]
+    for comparison, res in summary["wilcoxon_auc"].items():
+        lines.append(f"| {comparison} | {res['n_seeds']} | {res['mean_diff_a_minus_b']:+.4f} | "
+                     f"{res['two_sided_p']:.4f} | {res['favors']} |")
+    lines += ["", "## Wilcoxon signed-rank par exemple (erreur absolue |p - y|, complément par graine)", "",
+              "| Comparaison | p par graine (modèle favorisé) |", "|---|---|"]
     for comparison, tests in summary["wilcoxon"].items():
-        lines.append(f"| {comparison} | " + ", ".join(f"{x['two_sided_p']:.4f}" for x in tests) + " |")
+        lines.append(f"| {comparison} | " + ", ".join(
+            f"{x['two_sided_p']:.4f} ({x['favors']})" for x in tests) + " |")
     lines += ["", "L’échantillon de test est petit; les tests sont rapportés graine par graine.", "",
               "La cible étant synthétique et calculée à partir des variables structurées, "
               "la performance de `struct_only` reflète en partie cette circularité et ne mesure pas "

@@ -84,9 +84,13 @@ L'API FastAPI charge le modèle `gmu` (`projet6-task5-final-gmu`) via l'alias ML
 Les modalités `text` et `structured` sont toutes deux facultatives (au moins une est requise). L'API applique les masques de modalité correspondants et signale les modalités utilisées/absentes dans la réponse.
 
 ### Obtenir le modèle depuis un clone propre
-Un clone Git frais ne contient pas `mlruns/` (ignoré par Git). Pour obtenir le modèle `champion` et ses artefacts :
-1. Si un remote DVC/MLflow est configuré : `dvc pull` (ou pointer `MLFLOW_TRACKING_URI` vers le serveur MLflow distant).
-2. En local sans remote : exécuter `pip install -r requirements.txt -r requirements-fusion.txt` puis `dvc repro` (génère `mlruns/`, entraîne les modèles et enregistre `projet6-task5-final-gmu@champion` avec le bundle de prétraitement).
+Un clone Git frais ne contient pas `mlruns/` ni `data/processed/` (ignorés par Git). Pour obtenir les données, le modèle `projet6-task5-final-gmu@champion` et son bundle de prétraitement sans aucun fichier externe :
+1. **Reproduction rapide (données + GMU graine 0 + registre MLflow)** :
+   ```powershell
+   pip install -r requirements.txt -r requirements-fusion.txt
+   python scripts/bootstrap_champion.py
+   ```
+2. **Pipeline complet (Optuna, 6 graines, ablations, robustesse, XAI)** : `dvc repro` (ou `dvc pull` si un remote DVC est configuré).
 
 ```powershell
 pip install -r requirements-task6.txt
