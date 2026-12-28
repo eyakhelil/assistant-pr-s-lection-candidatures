@@ -1,6 +1,7 @@
 """Recherche T5-B équitable : Optuna TPE + pruning, validation uniquement."""
 import copy
 import csv
+import hashlib
 import json
 from pathlib import Path
 
@@ -15,13 +16,25 @@ from optuna.pruners import MedianPruner
 from optuna.samplers import TPESampler
 
 from src.train import train_one
-from src.utils import get_logger, load_params
+from src.utils import get_logger, load_params, paths
+
+
+def data_version_hash(p):
+    proc = paths(p)["processed"]
+    h = hashlib.sha256()
+    for fname in ("train.csv", "val.csv", "emb_train.npy", "emb_val.npy"):
+        fpath = proc / fname
+        if fpath.exists():
+            h.update(fname.encode("utf-8"))
+            h.update(fpath.read_bytes())
+    return h.hexdigest()[:10]
 
 
 def main():
     p = load_params()
     search = p["search"]
-    models, seeds = p["train"]["models"], p["train"]["seeds"]
+    models = p["train"]["models"]
+    seeds = search.get("seeds", p["train"]["seeds"])
     log = get_logger("optimize")
     mlflow.set_tracking_uri(p["mlflow"]["tracking_uri"])
     mlflow.set_experiment(p["mlflow"]["experiment"])
@@ -31,10 +44,12 @@ def main():
     storage_path = Path(p["mlflow"]["tracking_uri"]) / "optuna_task5b.db"
     storage_path.parent.mkdir(parents=True, exist_ok=True)
     storage = f"sqlite:///{storage_path.resolve().as_posix()}"
+    data_hash = data_version_hash(p)
+    log.info("Empreinte des données pour Optuna : %s", data_hash)
     rows = []
 
     for model_name in models:
-        study_name = f"task5b_{model_name}"
+        study_name = f"task5b_{model_name}_{data_hash}"
         study = optuna.create_study(
             study_name=study_name,
             storage=storage,
@@ -163,6 +178,7 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     metadata = {"method": "Optuna TPE with MedianPruner", "budget_trials_per_model": search["n_trials"],
+                "data_version": data_hash,
                 "models": models, "seeds_per_trial": seeds, "training_split": "train",
                 "selection_split": "validation", "test_used_for_optimization": False,
                 "fair_budget": "same number of trials and seeds per model"}
@@ -178,7 +194,7 @@ def main():
         selected = ", ".join(f"{k}={v}" for k, v in result["best_params"].items())
         report.append(f"| {model_name} | {result['best_value']:.4f} | {result['n_trials_complete']} | "
                       f"{result['n_trials_pruned']} | {selected} |")
-    report += ["", "Avec trois essais par modèle, cette recherche est un budget pilote limité; "
+    report += ["", f"Budget uniforme de {search['n_trials']} essais par modèle et {len(seeds)} graines; "
                "les valeurs servent à sélectionner des candidats sur validation, pas à conclure à une supériorité statistique.", "",
                "Les historiques, importances et détails complets sont dans les fichiers JSON, CSV et PNG voisins."]
     (out / "summary.md").write_text("\n".join(report) + "\n", encoding="utf-8")

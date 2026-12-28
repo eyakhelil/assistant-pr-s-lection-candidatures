@@ -23,7 +23,8 @@ def extract_degree(t):
 
 
 def skill_match(t, cat, skills):
-    return sum(s in t for s in skills.get(cat, []))
+    t_lower = str(t).lower()
+    return sum(bool(re.search(rf"\b{re.escape(s.lower())}\b", t_lower)) for s in skills.get(cat, []))
 
 
 def build(df, p):

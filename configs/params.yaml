@@ -50,7 +50,7 @@ mlflow:
   tracking_uri: mlruns
 train:
   models: [text_only, struct_only, concat, late, gmu, gmu_noaux]
-  seeds: [0, 1, 2]
+  seeds: [0, 1, 2, 3, 4, 5]
   batch_size: 32
   epochs: 60
   lr_encoder: 0.0005           # taux différenciés : encodeurs / module de fusion
@@ -60,7 +60,8 @@ train:
   grad_clip: 1.0
   aug: {text_noise: 0.1, test_noise: 0.05}
 search:
-  n_trials: 3                 # même budget pour chaque modèle; limité pour un run CPU
+  n_trials: 15                 # même budget pour chaque modèle
+  seeds: [0, 1]                # 2 graines fixes par essai Optuna (réentraînement final sur 6 graines)
   sampler_seed: 20261221
   tpe_startup_trials: 1
   pruner_startup_trials: 1

@@ -27,7 +27,7 @@ Dans l'expérience `preselection-candidatures`, afficher les essais avec `phase=
 
 Lire un exemple mal classé et afficher sa probabilité, ses attributions de modalité, sa variable structurée dominante et son texte. Montrer que l'attribution moyenne structurée dépasse celle du texte; SHAP donne la plus forte importance moyenne absolue à `skill_match`.
 
-**À dire :** « L'embedding texte est une représentation TF-IDF/SVD de 128 composantes. Les Integrated Gradients expliquent ces composantes, pas des mots. La corrélation des explications après randomisation de la tête est proche de zéro. Le test suppression/insertion montre un signal structuré, tandis que les composantes texte classées par IG ne passent pas bien le test de suppression. »
+**À dire :** « L'embedding texte est une représentation TF-IDF/SVD de 64 composantes. Les Integrated Gradients expliquent ces composantes, pas des mots. La corrélation des explications après randomisation de la tête est proche de zéro. Le test suppression/insertion montre un signal structuré, tandis que les composantes texte classées par IG ne passent pas bien le test de suppression. »
 
 ## 4:30–6:00 — Test de robustesse
 

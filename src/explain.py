@@ -54,7 +54,7 @@ def exact_shap_struct(model, t, s, background=None):
 
 
 def integrated_gradients(model, t, s, steps=32):
-    """IG on the 128-dimensional text embedding, using zero (train mean) baseline."""
+    """IG on the text embedding (64-dimensional TF-IDF/SVD), using zero (train mean) baseline."""
     model.eval()
     attrs = []
     for start in range(0, len(t), 24):
@@ -115,11 +115,13 @@ def main():
                         shap_structured=phi, structured_feature_names=np.asarray(struct_cols),
                         text_ig_component_mean_abs=np.mean(np.abs(ig), axis=0))
 
-    # Deletion and insertion curves over ranked representation coordinates.
+    # Deletion, random deletion (baseline), and insertion curves over ranked representation coordinates.
     perturbation_curves = {}
+    rng_del = np.random.default_rng(20261221)
     for label, data, attribution in (("text", t, ig), ("structured", s, phi)):
         order = np.argsort(-np.mean(np.abs(attribution), axis=0))
-        deletion_curve, insertion_curve = [], []
+        rand_orders = [rng_del.permutation(data.shape[1]) for _ in range(5)]
+        deletion_curve, random_deletion_curve, insertion_curve = [], [], []
         for fraction in (0, .25, .5, .75, 1):
             k = int(round(fraction * data.shape[1]))
             changed = data.copy()
@@ -129,11 +131,23 @@ def main():
                 inserted[:, order[:k]] = data[:, order[:k]]
             del_logits = forward_logits(model, changed, s) if label == "text" else forward_logits(model, t, changed)
             ins_logits = forward_logits(model, inserted, s) if label == "text" else forward_logits(model, t, inserted)
+            rand_aucs = []
+            for r_order in rand_orders:
+                r_changed = data.copy()
+                if k:
+                    r_changed[:, r_order[:k]] = 0
+                r_logits = forward_logits(model, r_changed, s) if label == "text" else forward_logits(model, t, r_changed)
+                rand_aucs.append(float(roc_auc_score(y, r_logits)))
             deletion_curve.append({"fraction_features_perturbed": fraction,
                                    "auc": float(roc_auc_score(y, del_logits))})
+            random_deletion_curve.append({"fraction_features_perturbed": fraction,
+                                          "auc": float(np.mean(rand_aucs)),
+                                          "std_auc": float(np.std(rand_aucs, ddof=1))})
             insertion_curve.append({"fraction_features_restored": fraction,
                                     "auc": float(roc_auc_score(y, ins_logits))})
-        perturbation_curves[label] = {"deletion": deletion_curve, "insertion": insertion_curve}
+        perturbation_curves[label] = {"deletion": deletion_curve,
+                                      "random_deletion": random_deletion_curve,
+                                      "insertion": insertion_curve}
 
     # Weight randomization sanity check: reset classifier head, recompute text IG correlation.
     original_ig = ig[:min(64, len(ig))].reshape(-1)
@@ -163,7 +177,7 @@ def main():
 
     summary = {"protocol": {"model": "gmu", "seed": 0, "test_rows": len(y),
                  "test_used_for_selection": False,
-                 "text_representation": "128-dimensional TF-IDF/SVD embedding; IG is component-level, not token-level",
+                 "text_representation": f"{int(p['embed']['dim'])}-dimensional TF-IDF/SVD embedding; IG is component-level, not token-level",
                  "structured_shap": "exact Shapley over five standardized features, zero/train-mean baseline",
                  "emap_sample_size": len(emap_idx)},
                "test_auc_seed0": base_auc,

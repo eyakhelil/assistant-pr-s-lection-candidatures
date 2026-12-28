@@ -93,10 +93,13 @@ def train_one(name, seed, p, log, cfg_override=None, train_override=None,
 
 
 if __name__ == "__main__":
+    from src.utils import write_stats
     p = load_params()
     log = get_logger("train")
     mlflow.set_tracking_uri(p["mlflow"]["tracking_uri"])
     mlflow.set_experiment(p["mlflow"]["experiment"])
+    summary = {}
     for name in p["train"]["models"]:
-        for seed in p["train"]["seeds"]:
-            train_one(name, seed, p, log)
+        scores = [train_one(name, seed, p, log) for seed in p["train"]["seeds"]]
+        summary[name] = {"mean_val_auc": float(sum(scores) / len(scores)), "seeds": p["train"]["seeds"]}
+    write_stats(p, "train", summary)

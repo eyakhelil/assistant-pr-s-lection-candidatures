@@ -87,7 +87,8 @@ def main():
     p = load_params()
     log = get_logger("robustness")
     search_dir = Path("reports/task5_b")
-    required = [search_dir / f"{name}.json" for name in ("text_only", "struct_only", "gmu")]
+    all_models = tuple(p["train"]["models"])
+    required = [search_dir / f"{name}.json" for name in all_models]
     if not all(path.exists() for path in required):
         raise FileNotFoundError("Résultats Optuna absents; terminer la phase B avant la phase D")
     model_yaml = yaml.safe_load(Path("configs/model.yaml").read_text(encoding="utf-8"))
@@ -100,9 +101,9 @@ def main():
     mlflow.set_tracking_uri(p["mlflow"]["tracking_uri"])
     mlflow.set_experiment(p["mlflow"]["experiment"])
 
-    # Retrain only the validation-selected candidates, retaining weights for this report.
+    # Retrain all validation-optimized models so eval_stats & robustness share the same checkpoints.
     fit_summary, checkpoints = {}, {}
-    for name in model_names:
+    for name in all_models:
         best = json.loads((search_dir / f"{name}.json").read_text(encoding="utf-8"))["best_params"]
         model_spec = model_yaml["models"][name]
         cfg = {k: best[k] for k in ("d", "hidden", "dropout", "freeze_encoders")}

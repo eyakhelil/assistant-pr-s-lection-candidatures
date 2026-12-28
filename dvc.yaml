@@ -76,6 +76,38 @@ stages:
     deps: [src/evaluation/baselines.py, data/processed/emb_train.npy, data/processed/emb_test.npy]
     outs:
       - reports/stats_baselines.json: {cache: false}
+  train:
+    cmd: python -m src.train
+    deps:
+      - src/train.py
+      - src/engine.py
+      - src/data/dataset.py
+      - src/models
+      - data/processed/train.csv
+      - data/processed/val.csv
+      - data/processed/emb_train.npy
+      - data/processed/emb_val.npy
+      - configs/model.yaml
+    params:
+      - configs/params.yaml: [train, structured, paths, mlflow]
+    outs:
+      - reports/stats_train.json: {cache: false}
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+      - src/evaluate.py
+      - src/engine.py
+      - src/data/dataset.py
+      - src/models
+      - reports/stats_train.json
+      - data/processed/test.csv
+      - data/processed/emb_test.npy
+      - configs/model.yaml
+    params:
+      - configs/params.yaml: [train, structured, paths, mlflow]
+    outs:
+      - reports/metrics.json: {cache: false}
+      - reports/results.md: {cache: false}
   eval_stats:
     cmd: python -m src.eval_stats
     deps:
@@ -85,7 +117,8 @@ stages:
       - src/models
       - data/processed/test.csv
       - data/processed/emb_test.npy
-      - models
+      - models/task5_d
+      - reports/task5_d/metrics.json
       - configs/model.yaml
     params:
       - configs/params.yaml: [train, structured, paths]
@@ -169,9 +202,11 @@ stages:
       - src/engine.py
       - src/data/dataset.py
       - src/models
+      - data/processed/val.csv
+      - data/processed/emb_val.npy
       - data/processed/test.csv
       - data/processed/emb_test.npy
-      - models/task5_d/robust_struct_only_seed0.pt
+      - models/task5_d
       - reports/task5_d/metrics.json
       - reports/task5_b
       - configs/model.yaml

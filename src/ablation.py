@@ -108,7 +108,7 @@ def main():
         lines.append(f"| {name} | {m['mean_val_auc']:.4f} ± {m['std_val_auc']:.4f} | {m['delta_vs_full']:+.4f} |")
     lines += ["", "La variante sans gate garde les deux transformations GMU et remplace le gate appris par "
               "une pondération fixe 50/50. Chaque autre ligne change uniquement le composant nommé. "
-              "Ces écarts sont calculés sur validation et restent exploratoires sur trois graines.", "",
+              f"Ces écarts sont calculés sur validation sur {len(seeds)} graines.", "",
               "Voir `results.csv`, `metrics.json` et `plots/ablation_auc.png` pour le détail par graine et les configurations."]
     (out / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

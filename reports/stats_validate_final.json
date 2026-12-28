@@ -3,7 +3,7 @@
   "splits": {
     "train": {
       "rows": 1050,
-      "positive_rate": 0.501,
+      "positive_rate": 0.48,
       "gender": {
         "F": 0.517,
         "M": 0.483
@@ -17,7 +17,7 @@
     },
     "val": {
       "rows": 225,
-      "positive_rate": 0.44,
+      "positive_rate": 0.427,
       "gender": {
         "M": 0.511,
         "F": 0.489
@@ -31,7 +31,7 @@
     },
     "test": {
       "rows": 225,
-      "positive_rate": 0.573,
+      "positive_rate": 0.547,
       "gender": {
         "M": 0.538,
         "F": 0.462

@@ -10,8 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import torch
-from scipy.stats import binomtest
-from scipy.stats import rankdata
+from scipy.stats import binomtest, rankdata, wilcoxon
 from sklearn.metrics import (accuracy_score, average_precision_score, brier_score_loss,
                              confusion_matrix, f1_score, precision_score, recall_score,
                              roc_auc_score, roc_curve, precision_recall_curve)
@@ -82,14 +81,26 @@ def mcnemar(y, p_a, p_b):
             "discordant": discordant, "exact_two_sided_p": p}
 
 
+def wilcoxon_test(y, p_a, p_b):
+    err_a = np.abs(p_a - y)
+    err_b = np.abs(p_b - y)
+    diff = err_a - err_b
+    if np.allclose(diff, 0.0):
+        return {"statistic": 0.0, "two_sided_p": 1.0,
+                "mean_abs_err_a": float(err_a.mean()), "mean_abs_err_b": float(err_b.mean())}
+    res = wilcoxon(err_a, err_b, zero_method="wilcox", alternative="two-sided")
+    return {"statistic": float(res.statistic), "two_sided_p": float(res.pvalue),
+            "mean_abs_err_a": float(err_a.mean()), "mean_abs_err_b": float(err_b.mean())}
+
+
 def main():
     p = load_params()
     log = get_logger("eval_stats")
     seeds = p["train"]["seeds"]
-    missing = [f"models/{m}_seed{s}.pt" for m in MODELS for s in seeds
-               if not Path(f"models/{m}_seed{s}.pt").exists()]
+    missing = [f"models/task5_d/robust_{m}_seed{s}.pt" for m in MODELS for s in seeds
+               if not Path(f"models/task5_d/robust_{m}_seed{s}.pt").exists()]
     if missing:
-        raise FileNotFoundError("Checkpoints manquants : " + ", ".join(missing))
+        raise FileNotFoundError("Checkpoints optimisés manquants : " + ", ".join(missing))
     loader = make_loader("test", p, False)
     frame = pd.read_csv("data/processed/test.csv")
     y_ref = frame["label"].to_numpy(dtype=int)
@@ -97,7 +108,7 @@ def main():
     for name in MODELS:
         preds[name], per_seed[name] = [], []
         for seed in seeds:
-            ck = torch.load(f"models/{name}_seed{seed}.pt", map_location="cpu", weights_only=False)
+            ck = torch.load(f"models/task5_d/robust_{name}_seed{seed}.pt", map_location="cpu", weights_only=False)
             model = build_model(ck["cfg"], loader.dataset)
             model.load_state_dict(ck["state"])
             prob, y, gate = predict(model, loader)
@@ -110,11 +121,13 @@ def main():
                 gates.setdefault(name, []).append(gate.tolist())
         log.info("Prédictions terminées : %s (%d graines)", name, len(seeds))
 
-    summary = {"protocol": {"split": "test figé", "seeds": seeds, "threshold": 0.5,
+    summary = {"protocol": {"split": "test figé", "model_source": "checkpoints optimisés Optuna (models/task5_d)",
+                            "seeds": seeds, "threshold": 0.5,
                             "bootstrap_replicates": BOOTSTRAP_REPS,
                             "bootstrap_unit": "échantillons test, rééchantillonnage stratifié implicite par rejet des réplications mono-classe",
                             "mcnemar": "exact binomial bilatéral, prédictions appariées par graine",
-                            "primary_metric": "ROC-AUC"}, "n_test": int(len(y_ref)), "models": {}, "mcnemar": {}}
+                            "wilcoxon": "Wilcoxon signed-rank bilatéral sur |p - y| apparié par graine",
+                            "primary_metric": "ROC-AUC"}, "n_test": int(len(y_ref)), "models": {}, "mcnemar": {}, "wilcoxon": {}}
     for name in MODELS:
         metrics = [score_row(y_ref, pr) for pr in preds[name]]
         fields = ("auc", "average_precision", "accuracy", "precision_macro", "recall_macro",
@@ -135,6 +148,8 @@ def main():
     for baseline in ("struct_only", "concat"):
         summary["mcnemar"][f"gmu_vs_{baseline}"] = [
             mcnemar(y_ref, preds["gmu"][i], preds[baseline][i]) for i in range(len(seeds))]
+        summary["wilcoxon"][f"gmu_vs_{baseline}"] = [
+            wilcoxon_test(y_ref, preds["gmu"][i], preds[baseline][i]) for i in range(len(seeds))]
 
     out = Path("reports/task5_a")
     plots = out / "plots"
@@ -236,8 +251,11 @@ def main():
               "| Comparaison | p par graine |", "|---|---|"]
     for comparison, tests in summary["mcnemar"].items():
         lines.append(f"| {comparison} | " + ", ".join(f"{x['exact_two_sided_p']:.4f}" for x in tests) + " |")
-    lines += ["", "Ces tests par graine ne montrent pas de différence significative au seuil 0,05. "
-              "L’échantillon de test est petit; les tests sont rapportés graine par graine.", "",
+    lines += ["", "## Wilcoxon signed-rank par graine (erreur absolue |p - y|)", "",
+              "| Comparaison | p par graine |", "|---|---|"]
+    for comparison, tests in summary["wilcoxon"].items():
+        lines.append(f"| {comparison} | " + ", ".join(f"{x['two_sided_p']:.4f}" for x in tests) + " |")
+    lines += ["", "L’échantillon de test est petit; les tests sont rapportés graine par graine.", "",
               "La cible étant synthétique et calculée à partir des variables structurées, "
               "la performance de `struct_only` reflète en partie cette circularité et ne mesure pas "
               "la validité d’un recrutement réel.", "",

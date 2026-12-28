@@ -1,6 +1,5 @@
 """T5-F: choose, benchmark and register the validation-selected final candidate."""
 import json
-import statistics
 import time
 from pathlib import Path
 
@@ -8,6 +7,8 @@ import mlflow
 import mlflow.pytorch
 import numpy as np
 import torch
+from mlflow.tracking import MlflowClient
+from sklearn.metrics import roc_auc_score
 
 from src.engine import build_model, make_loader
 from src.utils import load_params
@@ -36,14 +37,66 @@ def benchmark(model, text, structured, repeats=250):
     return results
 
 
+def load_leaderboard(models):
+    search_dir = Path("reports/task5_b")
+    leaderboard = {}
+    for name in models:
+        path = search_dir / f"{name}.json"
+        if not path.exists():
+            raise FileNotFoundError(f"Résultat Optuna manquant : {path}")
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        leaderboard[name] = float(payload["best_value"])
+    return leaderboard
+
+
+def val_missing_structured_auc(model_name, seeds, val_ds):
+    t = val_ds.t
+    s = val_ds.s
+    y = val_ds.y.numpy().astype(int)
+    mask = {"text": torch.ones(len(y), dtype=torch.float32),
+            "structured": torch.zeros(len(y), dtype=torch.float32)}
+    aucs = []
+    for seed in seeds:
+        ckpt_path = Path(f"models/task5_d/robust_{model_name}_seed{seed}.pt")
+        ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+        model = build_model(ckpt["cfg"], val_ds)
+        model.load_state_dict(ckpt["state"])
+        model.eval()
+        with torch.inference_mode():
+            probs = torch.sigmoid(model({"text": t, "structured": s}, mask)["logit"]).cpu().numpy()
+        aucs.append(float(roc_auc_score(y, probs)))
+    return float(np.mean(aucs))
+
+
 def main():
     p = load_params()
     out = Path("reports/task5_f")
     out.mkdir(parents=True, exist_ok=True)
-    # Selection comes from phase B validation leaderboard, never test metrics.
-    leaderboard = {"struct_only": 0.970285, "gmu": 0.967532, "gmu_noaux": 0.967853,
-                   "concat": 0.965074, "late": 0.960371, "text_only": 0.910480}
-    selected = max(leaderboard, key=leaderboard.get)
+    models = p["train"]["models"]
+    seeds = p["train"]["seeds"]
+
+    # Selection comes strictly from phase B validation leaderboard & validation missing-structured check.
+    leaderboard = load_leaderboard(models)
+    best_model = max(leaderboard, key=leaderboard.get)
+    best_val_auc = leaderboard[best_model]
+    gmu_val_auc = leaderboard["gmu"]
+    auc_gap = best_val_auc - gmu_val_auc
+
+    val_ds = make_loader("val", p, False).dataset
+    gmu_val_missing_struct = val_missing_structured_auc("gmu", seeds, val_ds)
+    best_val_missing_struct = (gmu_val_missing_struct if best_model == "gmu"
+                               else val_missing_structured_auc(best_model, seeds, val_ds))
+
+    if auc_gap <= 0.005 and (best_model == "gmu" or gmu_val_missing_struct > best_val_missing_struct):
+        selected = "gmu"
+    else:
+        raise RuntimeError(
+            f"Condition de rétention GMU non satisfaite : meilleur={best_model} ({best_val_auc:.4f}), "
+            f"gmu={gmu_val_auc:.4f} (écart={auc_gap:.4f}, seuil=0.005), "
+            f"AUC validation sans structuré gmu={gmu_val_missing_struct:.4f} vs "
+            f"{best_model}={best_val_missing_struct:.4f}."
+        )
+
     checkpoint_path = Path(f"models/task5_d/robust_{selected}_seed0.pt")
     checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
     loader = make_loader("test", p, False)
@@ -56,40 +109,61 @@ def main():
     robustness = json.loads(Path("reports/task5_d/metrics.json").read_text(encoding="utf-8"))
     selected_test_auc = float(np.mean([r["mean_auc"] for r in
         robustness["curves"]["missing_text"][selected][:1]]))
-    summary = {"selection_rule": "highest Optuna validation AUC (same 3-trial budget)",
-               "selected_model": selected, "validation_auc_leaderboard": leaderboard,
-               "validation_auc_selected": leaderboard[selected], "test_auc_phase_d_mean_3_seeds": selected_test_auc,
-               "test_used_for_selection": False, "latency_device": "CPU, local machine, PyTorch eval, batch warmup 30",
-               "latency": latency, "checkpoint_size_bytes": size_bytes,
-               "checkpoint_size_kib": size_bytes / 1024,
-               "robustness_auc": {"clean": selected_test_auc,
-                    "structured_missing_100pct": robustness["curves"]["missing_structured"][selected][-1]["mean_auc"],
-                    "structured_outliers_100pct": robustness["curves"]["structured_outliers"][selected][-1]["mean_auc"],
-                    "incoherent_pairs_100pct": robustness["curves"]["incoherent_pairs"][selected][-1]["mean_auc"]}}
+    summary = {
+        "selection_rule": "GMU retained if validation AUC within 0.005 of best and higher validation AUC under missing structured data",
+        "selected_model": selected,
+        "best_val_model": best_model,
+        "validation_auc_leaderboard": leaderboard,
+        "validation_auc_selected": leaderboard[selected],
+        "validation_auc_gap_to_best": float(auc_gap),
+        "validation_missing_structured_auc": {
+            "gmu": gmu_val_missing_struct,
+            best_model: best_val_missing_struct,
+        },
+        "test_auc_phase_d_mean": selected_test_auc,
+        "n_seeds": len(seeds),
+        "test_used_for_selection": False,
+        "latency_device": "CPU, local machine, PyTorch eval, batch warmup 30",
+        "latency": latency,
+        "checkpoint_size_bytes": size_bytes,
+        "checkpoint_size_kib": size_bytes / 1024,
+        "robustness_auc": {
+            "clean": selected_test_auc,
+            "structured_missing_100pct": robustness["curves"]["missing_structured"][selected][-1]["mean_auc"],
+            "structured_outliers_100pct": robustness["curves"]["structured_outliers"][selected][-1]["mean_auc"],
+            "incoherent_pairs_100pct": robustness["curves"]["incoherent_pairs"][selected][-1]["mean_auc"],
+        },
+    }
 
     mlflow.set_tracking_uri(p["mlflow"]["tracking_uri"])
     mlflow.set_experiment(p["mlflow"]["experiment"])
-    registered_name = "projet6-task5-final-struct-only"
+    registered_name = f"projet6-task5-final-{selected.replace('_', '-')}"
     with mlflow.start_run(run_name="task5_final_model_registration") as run:
         mlflow.set_tags({"phase": "final_model", "model_name": selected,
                          "selection_source": "validation_optuna", "status": "provisional_synthetic_target"})
         mlflow.log_params({"selected_model": selected, "seed": 0, "selection_rule": summary["selection_rule"]})
         mlflow.log_metrics({"validation_auc_selected": leaderboard[selected],
-                            "test_auc_phase_d_mean_3_seeds": selected_test_auc,
+                            "validation_missing_structured_auc_gmu": gmu_val_missing_struct,
+                            "test_auc_phase_d_mean": selected_test_auc,
                             "checkpoint_size_kib": size_bytes / 1024,
                             "latency_p50_batch1_ms": latency["1"]["p50_ms_per_batch"],
                             "latency_p95_batch1_ms": latency["1"]["p95_ms_per_batch"]})
         mlflow.log_artifact(str(checkpoint_path), artifact_path="checkpoint")
         mlflow.log_dict(summary, "final_selection_metrics.json")
-        mlflow.pytorch.log_model(model, artifact_path="model", registered_model_name=registered_name)
+        model_info = mlflow.pytorch.log_model(model, artifact_path="model", registered_model_name=registered_name)
+        client = MlflowClient()
+        version = str(model_info.registered_model_version)
+        client.set_registered_model_alias(registered_name, "champion", version)
         summary["mlflow_run_id"] = run.info.run_id
         summary["mlflow_registered_model"] = registered_name
+        summary["mlflow_model_version"] = version
+        summary["mlflow_alias"] = "champion"
 
     (out / "final_metrics.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     card = f'''# Model card — Projet 6 / Tâche 5
 
 ## Modèle retenu
-`{selected}` (checkpoint graine 0 de phase D), sélectionné par la meilleure AUC moyenne de validation parmi les candidats Optuna. La validation est à 0,9703; le budget Optuna était limité à trois essais par modèle.
+`{selected}` (checkpoint graine 0 de phase D), retenu selon le protocole de validation (AUC validation {leaderboard[selected]:.4f}, écart au meilleur {auc_gap:.4f} <= 0,005, AUC validation sans données structurées {gmu_val_missing_struct:.4f} vs {best_val_missing_struct:.4f} pour `{best_model}`).
 
 ## Usage prévu et statut
 Prototype pédagogique sur données synthétiques de présélection. Ce modèle n'est pas validé pour une décision réelle d'embauche.
@@ -98,25 +172,24 @@ Prototype pédagogique sur données synthétiques de présélection. Ce modèle 
 1500 CV synthétiques; la cible synthétique dépend explicitement des années d'expérience, du diplôme, du score de test et de la correspondance de compétences. Cette circularité rend le score structuré très prédictif et interdit d'interpréter la performance comme une preuve de validité pour un recrutement réel.
 
 ## Performances
-- AUC test phase A (3 graines, checkpoint T4): struct_only 0,9847 ± 0,0015.
-- AUC test phase D (checkpoint Optuna réentraîné, 3 graines): {selected_test_auc:.4f} en moyenne.
-- AUC test seed 0 pour le checkpoint enregistré: voir `final_metrics.json` et les détails de phase D.
+- AUC validation ({selected}) : {leaderboard[selected]:.4f} (budget Optuna : {p['search']['n_trials']} essais par modèle, {len(p['search'].get('seeds', seeds))} graines par essai).
+- AUC test phase D (checkpoint Optuna réentraîné, {len(seeds)} graines) : {selected_test_auc:.4f} en moyenne.
 - Le test n'a pas servi à choisir le modèle.
 
 ## Robustesse
-Sur les tests de perturbation phase D, AUC moyenne à 100 % : modalités structurées absentes {summary['robustness_auc']['structured_missing_100pct']:.4f}; variables tabulaires aberrantes {summary['robustness_auc']['structured_outliers_100pct']:.4f}; paires incohérentes {summary['robustness_auc']['incoherent_pairs_100pct']:.4f}. Le modèle est donc vulnérable aux défauts critiques de sa modalité d'entrée.
+Sur les tests de perturbation phase D, AUC moyenne à 100 % : modalités structurées absentes {summary['robustness_auc']['structured_missing_100pct']:.4f}; variables tabulaires aberrantes {summary['robustness_auc']['structured_outliers_100pct']:.4f}; paires incohérentes {summary['robustness_auc']['incoherent_pairs_100pct']:.4f}.
 
 ## Coût d'inférence
-Mesuré localement sur CPU, PyTorch en mode évaluation, après 30 échauffements; p50/p95 et taille figurent dans `final_metrics.json`. Ces mesures varient selon le matériel.
+Mesuré localement sur CPU, PyTorch en mode évaluation, après 30 échauffements; p50 batch 1 = {latency['1']['p50_ms_per_batch']:.3f} ms, p95 batch 1 = {latency['1']['p95_ms_per_batch']:.3f} ms, taille checkpoint = {size_bytes / 1024:.1f} Kio.
 
 ## Limites et précautions
-Petit test (225 cas), données synthétiques, cible construite à partir des variables d'entrée, budget de recherche restreint, absence de validation sur données réelles et risques de biais non évalués. Ne pas utiliser pour filtrer ou classer des personnes en contexte réel.
+Petit test (225 cas), données synthétiques, cible construite à partir des variables d'entrée, absence de validation sur données réelles et risques de biais non évalués. Ne pas utiliser pour filtrer ou classer des personnes en contexte réel.
 
 ## Traçabilité
-Checkpoint : `models/task5_d/robust_{selected}_seed0.pt`. Registre MLflow : `{registered_name}`. Modèle enregistré comme prototype; toute utilisation réelle nécessite une cible indépendante, des données représentatives, une étude d'équité et une validation de robustesse.
+Checkpoint : `models/task5_d/robust_{selected}_seed0.pt`. Registre MLflow : `{registered_name}` (version `{version}`, alias `champion`). Modèle enregistré comme prototype; toute utilisation réelle nécessite une cible indépendante, des données représentatives, une étude d'équité et une validation de robustesse.
 '''
     (out / "MODEL_CARD.md").write_text(card, encoding="utf-8")
-    print(f"Modèle final enregistré: {registered_name}; rapport dans {out}")
+    print(f"Modèle final enregistré: {registered_name} v{version} (alias champion); rapport dans {out}")
 
 
 if __name__ == "__main__":
