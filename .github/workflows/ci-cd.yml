@@ -62,17 +62,29 @@ jobs:
 
       - name: Smoke test /health and /predict
         run: |
-          CID=$(docker run -d --rm -p 8000:8000 \
+          chmod -R a+rX mlruns
+          CID=$(docker run -d -p 8000:8000 \
             -v "${{ github.workspace }}/mlruns:/app/mlruns:ro" \
             -e MLFLOW_TRACKING_URI=file:///app/mlruns \
             ${{ env.IMAGE_NAME }}:${{ github.sha }})
-          trap "docker stop $CID || true" EXIT
-          for i in $(seq 1 40); do
+          cleanup() {
+            echo "=== Container logs ==="
+            docker logs "$CID" || true
+            docker rm -f "$CID" || true
+          }
+          trap cleanup EXIT
+          READY=0
+          for i in $(seq 1 60); do
             if curl -sf http://127.0.0.1:8000/health | grep -q '"model_loaded":true'; then
+              READY=1
               break
             fi
             sleep 1
           done
+          if [ "$READY" -ne 1 ]; then
+            echo "API did not become healthy within 60s"
+            exit 1
+          fi
           curl -sf http://127.0.0.1:8000/health
           curl -sf -X POST http://127.0.0.1:8000/predict \
             -H "Content-Type: application/json" \
