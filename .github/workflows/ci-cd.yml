@@ -2,7 +2,7 @@ name: CI/CD — Projet 6
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, corrections-t5-t6]
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -86,7 +86,7 @@ jobs:
 
   publish-ghcr:
     needs: docker-build-and-smoke
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -113,7 +113,7 @@ jobs:
 
   deploy:
     needs: publish-ghcr
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Deploy published GHCR image
