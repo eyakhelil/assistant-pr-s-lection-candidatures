@@ -62,6 +62,7 @@ jobs:
 
       - name: Smoke test /health and /predict
         run: |
+          mkdir -p mlruns/.trash
           chmod -R a+rX mlruns
           CID=$(docker run -d -p 8000:8000 \
             -v "${{ github.workspace }}/mlruns:/app/mlruns:ro" \
