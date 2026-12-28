@@ -1,16 +1,9 @@
 """Nettoyage du texte, filtrage des CV trop courts/longs, dédoublonnage par hash."""
-import re
-
 import pandas as pd
 
+from src.preprocessing.inference_prep import clean_text_str as clean
 from src.utils import get_logger, load_params, paths, set_seed, write_stats
 from src.validation.checks import text_hash
-
-
-def clean(t, lowercase):
-    t = re.sub(r"[\x00-\x1f]+", " ", str(t))
-    t = re.sub(r"\s+", " ", t).strip()
-    return t.lower() if lowercase else t
 
 
 if __name__ == "__main__":

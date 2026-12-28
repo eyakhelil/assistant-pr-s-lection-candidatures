@@ -1,10 +1,18 @@
 """Shared train/inference preprocessing for text embeddings and structured features."""
+import re
+
 import numpy as np
 import pandas as pd
 import torch
 
 from src.data.dataset import CONT, STRUCT_COLS, struct_frame
-from src.preprocessing.clean_text import clean
+
+
+def clean_text_str(t, lowercase=True):
+    """Normalize whitespace and control characters identically to clean_text.py."""
+    t = re.sub(r"[\x00-\x1f]+", " ", str(t))
+    t = re.sub(r"\s+", " ", t).strip()
+    return t.lower() if lowercase else t
 
 
 def fit_text_pipeline(p, train_texts):
@@ -25,7 +33,7 @@ def transform_text(texts, text_pipeline, p, apply_clean=False):
     """Transform raw or pre-cleaned texts into embedding vectors."""
     if apply_clean:
         lowercase = p["text"]["lowercase"]
-        texts = [clean(t, lowercase) for t in texts]
+        texts = [clean_text_str(t, lowercase) for t in texts]
     if text_pipeline["method"] == "minilm":
         from sentence_transformers import SentenceTransformer
 
